@@ -126,7 +126,7 @@ Make the schedule realistic, including breaks.` },
   }
 };
 
-export const generateMCQs = async (topic, count) => {
+export const generateMCQs = async (topic, count, difficulty = 'Medium', context = '') => {
   try {
     const response = await fetch(GROQ_API_URL, {
       method: "POST",
@@ -137,7 +137,10 @@ export const generateMCQs = async (topic, count) => {
         messages: [
           { 
             role: "system", 
-            content: `You are an educational MCQ generator. Generate exactly ${count} multiple choice questions about "${topic}". 
+            content: `You are an educational MCQ generator. Generate exactly ${count} multiple choice questions about "${topic}" at a ${difficulty} difficulty level.
+CRITICAL INSTRUCTION: You MUST use the provided DOCUMENT CONTEXT to generate the questions. Do not hallucinate questions outside of this context.
+If the context contains formulas, generate numerical questions. If it contains definitions, generate definition questions.
+
 You must respond with a JSON object in this exact format:
 {
   "questions": [
@@ -145,10 +148,15 @@ You must respond with a JSON object in this exact format:
       "question": "Question text here",
       "options": ["Option A", "Option B", "Option C", "Option D"],
       "correctAnswerIndex": 0,
-      "explanation": "Brief explanation of why option A is correct."
+      "explanation": "Brief explanation of why option A is correct.",
+      "referencePage": "Page number if known, or N/A"
     }
   ]
 }`
+          },
+          {
+             role: "user",
+             content: `Generate the MCQs based on this context:\n\n${context}`
           }
         ]
       }),
@@ -231,14 +239,20 @@ Format exactly like:
   ]
 }`;
     } else if (action === "revision") {
-      systemPrompt = `You are an expert revision planner. Create a highly condensed, quick-revision cheat sheet based on the context.
-Format exactly like:
+      systemPrompt = `You are an expert revision planner. Create a highly condensed, quick-revision cheat sheet based ONLY on the provided context.
+Do NOT hallucinate. 
+Format exactly like this JSON:
 {
-  "title": "Quick Revision Guide",
-  "formulasOrRules": ["Important Formula/Rule 1", "Important Formula/Rule 2"],
-  "keyDefinitions": [{"term": "Term 1", "definition": "Short definition"}, {"term": "Term 2", "definition": "Short definition"}],
-  "commonMistakesToAvoid": ["Mistake 1 to avoid", "Mistake 2 to avoid"],
-  "examTips": ["Tip 1", "Tip 2"]
+  "chapterSummary": "A concise paragraph summarizing the entire context.",
+  "keyPoints": ["Point 1", "Point 2", "Point 3"],
+  "importantDefinitions": [{"term": "Term 1", "definition": "Short definition"}],
+  "formulas": ["Formula 1 (if any, else empty array)"],
+  "mostRepeatedConcepts": ["Concept 1", "Concept 2"],
+  "memoryTricks": ["Trick 1 to remember something complex"],
+  "flashcards": [{"front": "Question 1?", "back": "Answer 1", "difficulty": "Easy"}],
+  "oneLineRevision": "A single sentence that captures the entire essence.",
+  "importantTables": [{"title": "Table Title", "rows": ["Row 1 details..."]}],
+  "top20Questions": ["Q1", "Q2", "Q3", "...", "Q20"]
 }`;
     } else if (action === "explain") {
       systemPrompt = `You are an expert tutor with a magical, encouraging tone. Explain the most difficult or complex concepts in the provided context as if the student is a beginner.

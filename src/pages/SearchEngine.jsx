@@ -2,8 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Search, Globe, FileText, Settings, BookOpen, Download, Heart, ExternalLink, Zap, ChevronRight, SlidersHorizontal, ArrowRight, Star } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
-import { db } from '../firebase';
-import { collection, query, onSnapshot, where, orderBy } from 'firebase/firestore';
+import { supabase } from '../supabaseClient';
 
 export default function SearchEngine() {
   const { currentUser } = useAuth();
@@ -26,16 +25,32 @@ export default function SearchEngine() {
   const [filteredInternalDocs, setFilteredInternalDocs] = useState([]);
   const [internetQueries, setInternetQueries] = useState([]);
 
-  // Fetch Internal Documents
+  // Fetch Internal Documents (From Supabase)
   useEffect(() => {
-    if (currentUser) {
-      const q = query(collection(db, "documents"), where("isPublic", "==", true));
-      const unsubscribe = onSnapshot(q, (snapshot) => {
-        const docs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        setInternalDocs(docs);
-      });
-      return () => unsubscribe();
-    }
+    if (!currentUser) return;
+    
+    const fetchDocs = async () => {
+      // In a real community version, this would fetch public documents.
+      // For now, we fetch the user's documents based on the RLS policies.
+      const { data, error } = await supabase
+        .from('documents')
+        .select('*')
+        .eq('user_id', currentUser.id);
+        
+      if (!error && data) {
+        setInternalDocs(data);
+      }
+    };
+    
+    fetchDocs();
+    
+    const subscription = supabase.channel('search_docs_changes')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'documents' }, fetchDocs)
+      .subscribe();
+      
+    return () => {
+      subscription.unsubscribe();
+    };
   }, [currentUser]);
 
   // Handle Search Logic
@@ -55,21 +70,16 @@ export default function SearchEngine() {
       
       // 1. Filter Internal Documents
       const internalMatches = internalDocs.filter(doc => {
-        const meta = doc.metadata || {};
         const matchesQuery = 
-          doc.name.toLowerCase().includes(q) ||
-          (meta.subject && meta.subject.toLowerCase().includes(q)) ||
-          (meta.chapter && meta.chapter.toLowerCase().includes(q)) ||
-          (meta.tags && meta.tags.some(t => t.toLowerCase().includes(q))) ||
-          (meta.topics && meta.topics.some(t => t.toLowerCase().includes(q)));
+          (doc.name && doc.name.toLowerCase().includes(q)) ||
+          (doc.category && doc.category.toLowerCase().includes(q)) ||
+          (doc.file_type && doc.file_type.toLowerCase().includes(q));
           
         if (!matchesQuery) return false;
         
         if (activeFilter === 'All') return true;
-        if (activeFilter === 'PDFs') return true; // All are PDFs internally
-        if (activeFilter === 'Notes' && meta.documentType === 'Notes') return true;
-        if (activeFilter === 'MCQs' && meta.documentType === 'Question Bank') return true;
-        if (activeFilter === 'PYQs' && (meta.tags?.includes('pyq') || meta.tags?.includes('previous year'))) return true;
+        if (activeFilter === 'PDFs' && (doc.file_type === 'application/pdf' || doc.name.endsWith('.pdf'))) return true;
+        if (activeFilter === 'Notes' && doc.category === 'Notes') return true;
         
         return activeFilter === 'All';
       });
@@ -107,7 +117,9 @@ export default function SearchEngine() {
   };
 
   const handleOpenInternal = (doc) => {
-    window.open(doc.url, '_blank');
+    if (doc.file_url) {
+      window.open(doc.file_url, '_blank');
+    }
   };
 
   return (
@@ -255,16 +267,15 @@ export default function SearchEngine() {
                       </div>
                       
                       <p className="text-xs text-white/50 mb-3 relative z-10">
-                        {doc.metadata?.board} • {doc.metadata?.subject} • {doc.metadata?.chapter}
+                        {doc.category || 'Document'} • {doc.file_type}
                       </p>
                       
                       <div className="flex items-center justify-between mt-auto relative z-10">
                         <div className="flex gap-2">
-                          {doc.metadata?.documentType && <span className="bg-primary/20 text-primary px-2 py-0.5 rounded text-[10px]">{doc.metadata.documentType}</span>}
+                          <span className="bg-primary/20 text-primary px-2 py-0.5 rounded text-[10px]">{(doc.size / 1024 / 1024).toFixed(2)} MB</span>
                         </div>
                         <div className="flex items-center gap-3 text-white/40 text-xs">
-                          <span className="flex items-center gap-1"><Heart size={12} /> {doc.stats?.likes || 0}</span>
-                          <span className="flex items-center gap-1"><Download size={12} /> {doc.stats?.downloads || 0}</span>
+                          <span className="flex items-center gap-1"><Download size={12} /> Open</span>
                         </div>
                       </div>
                     </div>

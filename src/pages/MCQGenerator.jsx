@@ -2,10 +2,15 @@ import React, { useState } from 'react';
 import { BookOpen, CheckCircle, XCircle, BrainCircuit, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { generateMCQs } from '../services/ai';
+import { semanticSearch } from '../services/documentService';
+import { useAuth } from '../context/AuthContext';
+import toast from 'react-hot-toast';
 
 export default function MCQGenerator() {
+  const { currentUser } = useAuth();
   const [topic, setTopic] = useState('');
   const [count, setCount] = useState(10);
+  const [difficulty, setDifficulty] = useState('Medium');
   const [isLoading, setIsLoading] = useState(false);
   const [mcqs, setMcqs] = useState([]);
   const [selectedAnswers, setSelectedAnswers] = useState({});
@@ -20,7 +25,16 @@ export default function MCQGenerator() {
     setSelectedAnswers({});
     setMcqs([]);
     try {
-      const generated = await generateMCQs(topic, count);
+      // Fetch context from uploaded documents
+      const searchResults = await semanticSearch(topic, currentUser.id, 8);
+      let context = "";
+      if (searchResults && searchResults.length > 0) {
+          context = searchResults.map(r => `[Page ${r.page_number || '?'}]\n${r.content}`).join("\n\n");
+      } else {
+          toast("No relevant documents found for this topic. Using general knowledge.", { icon: '⚠️' });
+      }
+
+      const generated = await generateMCQs(topic, count, difficulty, context);
       setMcqs(generated);
     } catch (err) {
       setError(err.message || "Failed to generate MCQs. Please try again.");
@@ -72,7 +86,7 @@ export default function MCQGenerator() {
           <div className="mb-8">
             <label className="block text-sm font-medium text-white/80 mb-2 ml-1">Number of Questions</label>
             <div className="flex gap-3">
-              {[10, 20, 50].map(num => (
+              {[5, 10, 20, 50].map(num => (
                 <button
                   key={num}
                   onClick={() => setCount(num)}
@@ -83,6 +97,25 @@ export default function MCQGenerator() {
                   }`}
                 >
                   {num}
+                </button>
+              ))}
+            </div>
+          </div>
+          
+          <div className="mb-8">
+            <label className="block text-sm font-medium text-white/80 mb-2 ml-1">Difficulty</label>
+            <div className="flex gap-3">
+              {['Easy', 'Medium', 'Hard'].map(lvl => (
+                <button
+                  key={lvl}
+                  onClick={() => setDifficulty(lvl)}
+                  className={`flex-1 py-3 rounded-2xl border transition-all font-medium ${
+                    difficulty === lvl 
+                      ? 'bg-blue-500/20 border-blue-500 text-blue-400 shadow-[0_0_15px_rgba(59,130,246,0.2)]' 
+                      : 'border-white/5 text-white/40 hover:bg-white/5 hover:text-white/80'
+                  }`}
+                >
+                  {lvl}
                 </button>
               ))}
             </div>
@@ -146,10 +179,15 @@ export default function MCQGenerator() {
                 transition={{ delay: qIdx * 0.05 }}
                 className="glass-card p-6 sm:p-8 rounded-3xl border border-white/5"
               >
-                <p className="font-medium text-lg text-white mb-6 flex gap-4 leading-relaxed">
+                <p className="font-medium text-lg text-white mb-2 flex gap-4 leading-relaxed">
                   <span className="text-secondary font-bold font-display">{qIdx + 1}.</span>
                   {q.question}
                 </p>
+                {q.referencePage && q.referencePage !== "N/A" && (
+                   <p className="text-xs text-secondary/70 ml-8 mb-6 font-medium tracking-wide">
+                     Reference: Page {q.referencePage}
+                   </p>
+                )}
                 <div className="space-y-3 pl-0 sm:pl-8">
                   {q.options.map((opt, oIdx) => {
                     const isSelected = selectedAnswers[qIdx] === oIdx;

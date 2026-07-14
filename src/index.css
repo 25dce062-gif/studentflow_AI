@@ -3,45 +3,41 @@
 
 @layer base {
   body {
-    @apply bg-background text-white font-sans antialiased overflow-hidden;
-  }
-  
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-display tracking-tight;
+    @apply bg-background text-textPrimary font-sans antialiased overflow-hidden;
   }
 }
 
 @layer components {
-  /* Premium Glassmorphism Cards */
+  /* Minimal Cards */
   .glass-card {
-    @apply bg-[#050810]/60 border border-white/5 backdrop-blur-2xl rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-all duration-500;
+    @apply bg-surface border border-border rounded-xl shadow-soft transition-all duration-200;
   }
   
   .glass-card:hover {
-    @apply bg-[#050810]/80 border-primary/30 shadow-[0_0_40px_rgba(6,182,212,0.15)];
+    @apply shadow-soft-lg border-primary/20;
   }
   
   /* Buttons */
   .btn-primary {
-    @apply relative overflow-hidden bg-gradient-to-br from-primary to-blue-600 text-white font-medium py-3 px-6 rounded-xl shadow-[0_0_20px_rgba(6,182,212,0.3)] hover:shadow-[0_0_40px_rgba(6,182,212,0.6)] transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 border border-white/20;
+    @apply bg-primary text-white font-medium py-2.5 px-5 rounded-lg shadow-sm hover:bg-blue-700 hover:shadow transition-all duration-200 active:scale-95;
   }
   
   .btn-secondary {
-    @apply bg-[#050810]/60 border border-white/10 backdrop-blur-xl rounded-2xl shadow-xl transition-all duration-300 py-3 px-6 font-medium hover:bg-white/10 text-white hover:border-primary/50 hover:shadow-[0_0_30px_rgba(6,182,212,0.2)];
+    @apply bg-white border border-border text-textSecondary font-medium py-2.5 px-5 rounded-lg shadow-sm hover:bg-gray-50 hover:text-textPrimary transition-all duration-200 active:scale-95;
   }
   
   /* Input Fields */
   .input-field {
-    @apply w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all duration-300 shadow-inner;
+    @apply w-full bg-white border border-border text-textPrimary placeholder-textSecondary/70 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-200 shadow-sm;
   }
 
-  /* Gradient Text */
-  .gradient-text {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-accent to-secondary;
+  /* Typography */
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold tracking-tight text-textPrimary;
   }
 }
 
-/* Custom Scrollbar */
+/* Custom Minimal Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -50,13 +46,12 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  @apply bg-white/10 rounded-full;
+  @apply bg-gray-200 rounded-full;
 }
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-white/20;
+  @apply bg-gray-300;
 }
 
-/* Hide scrollbar completely utility */
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
@@ -65,9 +60,16 @@
   scrollbar-width: none;
 }
 
-@keyframes shimmer {
-  100% {
-    transform: translateX(100%);
-  }
+/* 3D Flip Utilities for Flashcards */
+.perspective {
+  perspective: 1000px;
 }
-
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+}
+.my-rotate-y-180 {
+  transform: rotateY(180deg);
+}

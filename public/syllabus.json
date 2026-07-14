@@ -1,0 +1,57 @@
+[
+  {
+    "board": "CBSE 12",
+    "subjects": [
+      {
+        "name": "Physics",
+        "icon": "Zap",
+        "color": "primary",
+        "chapters": [
+          {
+            "id": "cbse12-phys-1",
+            "name": "Electric Charges and Fields",
+            "book": "NCERT Physics Part 1",
+            "pdf": "/books/cbse12/physics/chapter1.pdf"
+          },
+          {
+            "id": "cbse12-phys-9",
+            "name": "Ray Optics and Optical Instruments",
+            "book": "NCERT Physics Part 2",
+            "pdf": "/books/cbse12/physics/optics.pdf"
+          }
+        ]
+      },
+      {
+        "name": "Chemistry",
+        "icon": "FlaskConical",
+        "color": "accent",
+        "chapters": [
+          {
+            "id": "cbse12-chem-1",
+            "name": "Solutions",
+            "book": "NCERT Chemistry Part 1",
+            "pdf": "/books/cbse12/chemistry/chapter1.pdf"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "board": "GSEB 12",
+    "subjects": [
+      {
+        "name": "Maths",
+        "icon": "Calculator",
+        "color": "secondary",
+        "chapters": [
+          {
+            "id": "gseb12-maths-1",
+            "name": "Relations and Functions",
+            "book": "GSEB Maths Part 1",
+            "pdf": "/books/gseb12/maths/chapter1.pdf"
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,233 +1,285 @@
-import React, { useState, useEffect } from 'react';
-import { BookOpen, Search, FileText, Trash2, Edit2, Download, Image as ImageIcon, ExternalLink, Filter, MoreVertical, X, Check } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import React, { useState, useEffect, useRef } from 'react';
 import { supabase } from '../supabaseClient';
-import { getDocuments, deleteDocument, updateDocument } from '../services/documentService';
-import DocumentUpload from '../components/DocumentUpload';
+import { useAuth } from '../context/AuthContext';
+import { BookOpen, Upload, Trash2, FileText, Search, Loader2, MoreVertical, Edit2, Download, Sparkles } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { uploadDocument } from '../services/documentService';
 
-export default function Books() {
+// Helper to format bytes
+const formatBytes = (bytes) => {
+  if (!bytes || bytes === 0) return '0 Bytes';
+  const k = 1024;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+};
+
+class LibraryErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error };
+  }
+  componentDidCatch(error, errorInfo) {
+    console.error("Library page error caught:", error, errorInfo);
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex flex-col items-center justify-center p-8 bg-red-50 text-red-800 font-sans">
+          <div className="max-w-md w-full bg-white p-8 rounded-2xl shadow-lg border border-red-200">
+            <h2 className="text-2xl font-bold mb-4 text-red-700">Library Page Crash</h2>
+            <p className="text-sm font-semibold mb-2">Error Message:</p>
+            <pre className="bg-red-50 p-4 rounded-xl text-xs font-mono overflow-auto mb-6 text-red-900 border border-red-100 max-h-60">
+              {this.state.error?.stack || this.state.error?.message || String(this.state.error)}
+            </pre>
+            <button 
+              onClick={() => window.location.reload()} 
+              className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded-xl transition-all"
+            >
+              Reload Page
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function Books() {
   const { currentUser } = useAuth();
+  const navigate = useNavigate();
   
-  const [userPdfs, setUserPdfs] = useState([]);
+  const [documents, setDocuments] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
-  
-  // Editing state
-  const [editingId, setEditingId] = useState(null);
-  const [editName, setEditName] = useState('');
-  
-  // Filter state
-  const [activeFilter, setActiveFilter] = useState('All');
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadStatus, setUploadStatus] = useState('');
+  const fileInputRef = useRef(null);
 
-  const fetchDocs = async () => {
-    if (!currentUser) return;
+  useEffect(() => {
+    if (currentUser) fetchDocuments();
+  }, [currentUser]);
+
+  const fetchDocuments = async () => {
+    setIsLoading(true);
     try {
-      const data = await getDocuments(currentUser.id);
-      setUserPdfs(data);
-    } catch (err) {
-      console.error(err);
-      toast.error('Failed to load documents');
+      const { data, error } = await supabase
+        .from('documents')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      setDocuments(data || []);
+    } catch (error) {
+      console.error("Error fetching documents:", error);
+      toast.error("Failed to load documents.");
     } finally {
       setIsLoading(false);
     }
   };
 
-  useEffect(() => {
-    if (!currentUser) return;
-    fetchDocs();
+  const handleFileUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file || file.type !== 'application/pdf') {
+      toast.error("Only PDF files are allowed.");
+      return;
+    }
     
-    const subscription = supabase.channel('books_changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'documents', filter: `user_id=eq.${currentUser.id}` }, fetchDocs)
-      .subscribe();
+    setIsUploading(true);
+    setUploadProgress(10);
+    setUploadStatus("Uploading PDF...");
+
+    try {
+      await uploadDocument(
+        file, 
+        currentUser.id, 
+        (progress) => setUploadProgress(progress),
+        (status) => setUploadStatus(status)
+      );
+
+      setUploadProgress(100);
+      setUploadStatus("Completed");
+      toast.success("Document successfully indexed!");
       
-    return () => {
-      subscription.unsubscribe();
-    };
-  }, [currentUser]);
-
-  const handleDelete = async (e, id, storagePath) => {
-    e.stopPropagation();
-    if (!window.confirm("Are you sure you want to delete this document?")) return;
-    
-    try {
-      // The storagePath in DB is 'documents/userId/...'.
-      // We need to pass the bucket path which is 'userId/...'
-      const bucketPath = storagePath ? storagePath.replace('documents/', '') : null;
-      await deleteDocument(id, bucketPath);
-      toast.success('Document deleted');
+      await fetchDocuments();
     } catch (error) {
-      console.error(error);
-      toast.error(error.message || 'Failed to delete');
+      console.error("Upload error:", error);
+      toast.error(error.message || "Failed to process document.");
+    } finally {
+      setTimeout(() => {
+        setIsUploading(false);
+        setUploadProgress(0);
+        setUploadStatus('');
+      }, 2000);
     }
   };
 
-  const handleStartEdit = (e, doc) => {
+  const handleDelete = async (e, id, filePath) => {
     e.stopPropagation();
-    setEditingId(doc.id);
-    setEditName(doc.name);
-  };
-
-  const handleSaveEdit = async (e, id) => {
-    e.stopPropagation();
-    if (!editName.trim()) return;
     try {
-      await updateDocument(id, { name: editName });
-      setEditingId(null);
-      toast.success('Renamed successfully');
+      if (filePath) await supabase.storage.from('pdfs').remove([filePath]);
+      await supabase.from('documents').delete().eq('id', id);
+      toast.success("Document removed.");
+      setDocuments(documents.filter(doc => doc.id !== id));
     } catch (error) {
-      toast.error('Failed to rename');
+      console.error("Delete error:", error);
+      toast.error("Failed to delete document.");
     }
   };
 
-  const filteredDocs = userPdfs.filter(doc => {
-    const q = searchQuery.toLowerCase();
-    const matchesQuery = (doc.name || '').toLowerCase().includes(q) || (doc.extracted_text || '').toLowerCase().includes(q);
-    if (!matchesQuery) return false;
-    
-    if (activeFilter === 'PDFs') return doc.file_type === 'application/pdf';
-    if (activeFilter === 'Images') return doc.file_type?.includes('image');
-    
-    return true;
+  const filteredDocs = documents.filter(doc => {
+    const search = searchQuery.toLowerCase();
+    const dateStr = new Date(doc.created_at).toLocaleDateString().toLowerCase();
+    return doc.name.toLowerCase().includes(search) || dateStr.includes(search);
   });
+  
+  const [activeMenuId, setActiveMenuId] = useState(null);
 
   return (
-    <div className="flex flex-col h-full relative max-w-6xl mx-auto w-full pt-8 px-4 md:px-8 pb-12 overflow-y-auto scrollbar-hide">
+    <div className="flex flex-col h-full bg-white dark:bg-darkBg font-sans text-gray-900 dark:text-slate-100 w-full max-w-[1600px] mx-auto px-4 sm:px-8 py-8 overflow-y-auto scrollbar-hide transition-colors duration-200">
       
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+      {/* Header Area */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-10">
         <div>
-          <h1 className="text-3xl font-bold text-textPrimary tracking-tight">Library</h1>
-          <p className="text-textSecondary text-sm mt-1">Manage your study materials and documents.</p>
+          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight flex items-center gap-3">
+            <BookOpen className="text-blue-600 dark:text-blue-400" size={32} /> Library Vault
+          </h1>
+          <p className="text-gray-500 dark:text-slate-400 font-medium mt-2 max-w-lg">
+            Upload your study materials. AI automatically organizes, summarizes, and generates insights for your entire curriculum.
+          </p>
         </div>
-
-        <div className="relative w-full md:w-80">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Search size={16} className="text-textSecondary" />
-          </div>
-          <input 
-            type="text" 
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search documents..."
-            className="input-field pl-9 py-2 text-sm"
-          />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 w-full flex-1 min-h-0">
         
-        {/* Left Column - Library Table */}
-        <div className="lg:col-span-8 flex flex-col gap-6">
-          <div className="flex items-center justify-between">
-            <div className="flex gap-2">
-              {['All', 'PDFs', 'Images'].map(filter => (
-                <button 
-                  key={filter}
-                  onClick={() => setActiveFilter(filter)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-                    activeFilter === filter 
-                      ? 'bg-primary/10 text-primary' 
-                      : 'text-textSecondary hover:bg-gray-100'
-                  }`}
-                >
-                  {filter}
-                </button>
-              ))}
-            </div>
-            <span className="text-xs font-medium text-textSecondary bg-gray-50 px-2 py-1 rounded-md border border-border">{filteredDocs.length} items</span>
+        <div className="flex items-center gap-3 w-full md:w-auto">
+          <div className="relative flex-1 md:w-64">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-slate-500" size={18} />
+            <input 
+              type="text" 
+              placeholder="Search library..." 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full bg-gray-50 dark:bg-darkSurface border border-gray-200 dark:border-darkBorder rounded-xl py-2.5 pl-10 pr-4 text-sm font-medium text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-darkBg focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none"
+            />
           </div>
-
-          <div className="glass-card overflow-hidden">
-             <table className="w-full text-left text-sm">
-               <thead className="bg-gray-50 border-b border-border">
-                 <tr>
-                   <th className="px-4 py-3 font-semibold text-textSecondary">Name</th>
-                   <th className="px-4 py-3 font-semibold text-textSecondary w-24 hidden md:table-cell">Size</th>
-                   <th className="px-4 py-3 font-semibold text-textSecondary w-32 hidden sm:table-cell">Date</th>
-                   <th className="px-4 py-3 font-semibold text-textSecondary w-16 text-center">Actions</th>
-                 </tr>
-               </thead>
-               <tbody className="divide-y divide-border">
-                 {isLoading ? (
-                   [1, 2, 3].map(i => (
-                     <tr key={i} className="animate-pulse">
-                       <td className="px-4 py-4">
-                         <div className="flex items-center gap-3">
-                           <div className="w-8 h-8 bg-gray-200 rounded"></div>
-                           <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-                         </div>
-                       </td>
-                       <td className="px-4 py-4 hidden md:table-cell"><div className="h-4 bg-gray-200 rounded w-full"></div></td>
-                       <td className="px-4 py-4 hidden sm:table-cell"><div className="h-4 bg-gray-200 rounded w-full"></div></td>
-                       <td className="px-4 py-4"></td>
-                     </tr>
-                   ))
-                 ) : filteredDocs.length === 0 ? (
-                   <tr>
-                     <td colSpan={4} className="px-4 py-12 text-center">
-                       <FileText size={32} className="mx-auto text-gray-300 mb-3" />
-                       <p className="text-textSecondary font-medium">No documents found.</p>
-                     </td>
-                   </tr>
-                 ) : (
-                   filteredDocs.map(doc => (
-                     <tr key={doc.id} className="hover:bg-gray-50 group transition-colors">
-                       <td className="px-4 py-3">
-                         <div className="flex items-center gap-3">
-                           <div className={`w-8 h-8 rounded flex items-center justify-center shrink-0 ${doc.file_type?.includes('image') ? 'bg-purple-50 text-purple-600' : 'bg-red-50 text-red-600'}`}>
-                             {doc.file_type?.includes('image') ? <ImageIcon size={16} /> : <FileText size={16} />}
-                           </div>
-                           
-                           {editingId === doc.id ? (
-                             <div className="flex items-center gap-2 flex-1">
-                               <input 
-                                 type="text" 
-                                 value={editName} 
-                                 onChange={(e) => setEditName(e.target.value)}
-                                 className="input-field py-1 px-2 text-sm flex-1"
-                                 autoFocus
-                               />
-                               <button onClick={(e) => handleSaveEdit(e, doc.id)} className="text-green-600 hover:bg-green-50 p-1 rounded"><Check size={16}/></button>
-                               <button onClick={() => setEditingId(null)} className="text-textSecondary hover:bg-gray-100 p-1 rounded"><X size={16}/></button>
-                             </div>
-                           ) : (
-                             <a href={doc.file_url} target="_blank" rel="noreferrer" className="font-medium text-textPrimary hover:text-primary transition-colors flex items-center gap-2 truncate">
-                               {doc.name}
-                               <ExternalLink size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" />
-                             </a>
-                           )}
-                         </div>
-                       </td>
-                       <td className="px-4 py-3 text-textSecondary hidden md:table-cell">
-                         {doc.file_size ? (doc.file_size / 1024 / 1024).toFixed(1) + ' MB' : '-'}
-                       </td>
-                       <td className="px-4 py-3 text-textSecondary hidden sm:table-cell">
-                         {new Date(doc.created_at).toLocaleDateString()}
-                       </td>
-                       <td className="px-4 py-3">
-                         <div className="flex items-center justify-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                           <button onClick={(e) => handleStartEdit(e, doc)} className="p-1.5 text-textSecondary hover:text-primary hover:bg-blue-50 rounded" title="Rename">
-                             <Edit2 size={16} />
-                           </button>
-                           <button onClick={(e) => handleDelete(e, doc.id, doc.storage_path)} className="p-1.5 text-textSecondary hover:text-red-500 hover:bg-red-50 rounded" title="Delete">
-                             <Trash2 size={16} />
-                           </button>
-                         </div>
-                       </td>
-                     </tr>
-                   ))
-                 )}
-               </tbody>
-             </table>
-          </div>
-        </div>
-
-        {/* Right Column - Upload Zone */}
-        <div className="lg:col-span-4 flex flex-col gap-6">
-          <DocumentUpload onUploadSuccess={fetchDocs} />
+          <input type="file" accept="application/pdf" className="hidden" ref={fileInputRef} onChange={handleFileUpload} />
+          <button 
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isUploading}
+            className="shrink-0 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-bold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
+          >
+            {isUploading ? <Loader2 className="animate-spin" size={18} /> : <Upload size={18} />}
+            Upload PDF
+          </button>
         </div>
       </div>
+
+      {/* Uploading State Overlay Card */}
+      <AnimatePresence>
+        {isUploading && (
+          <motion.div 
+            initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
+            className="w-full bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/60 rounded-[20px] p-6 mb-8 flex items-center gap-6 shadow-sm"
+          >
+            <div className="w-12 h-12 bg-white dark:bg-darkSurface rounded-xl flex items-center justify-center text-blue-600 dark:text-blue-400 shadow-sm shrink-0">
+              <Sparkles className="animate-pulse" size={24} />
+            </div>
+            <div className="flex-1">
+              <div className="flex justify-between items-end mb-2">
+                <h3 className="font-bold text-gray-900 dark:text-slate-100">{uploadStatus}</h3>
+                <span className="text-xs font-bold text-blue-600 dark:text-blue-400">{uploadProgress}%</span>
+              </div>
+              <div className="w-full h-2 bg-blue-100 dark:bg-blue-900/50 rounded-full overflow-hidden">
+                <motion.div className="h-full bg-blue-600 dark:bg-blue-500 rounded-full" initial={{ width: 0 }} animate={{ width: `${uploadProgress}%` }} />
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Document Grid */}
+      {isLoading ? (
+        <div className="flex items-center justify-center py-20">
+          <Loader2 className="animate-spin text-gray-300 dark:text-slate-600" size={40} />
+        </div>
+      ) : filteredDocs.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-20 text-center">
+          <div className="w-20 h-20 bg-gray-50 dark:bg-darkSurface rounded-full flex items-center justify-center text-gray-300 dark:text-slate-600 mb-4">
+            <BookOpen size={40} />
+          </div>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-2">No documents found</h2>
+          <p className="text-gray-500 dark:text-slate-400">Upload a PDF to start building your AI Workspace.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-12">
+          {filteredDocs.map((doc) => {
+             return (
+              <div 
+                key={doc.id}
+                className="bg-white dark:bg-darkSurface border border-gray-200 dark:border-darkBorder rounded-xl p-4 shadow-sm hover:shadow-md cursor-pointer transition-all flex flex-col group relative"
+                onClick={() => navigate(`/workspace/${doc.id}`)}
+              >
+                <div className="flex items-start justify-between mb-4">
+                  <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                    <FileText size={20} />
+                  </div>
+                  
+                  <div className="relative" onClick={(e) => e.stopPropagation()}>
+                    <button 
+                      onClick={() => setActiveMenuId(activeMenuId === doc.id ? null : doc.id)}
+                      className="p-1.5 text-gray-400 dark:text-slate-500 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800 rounded-md transition-colors"
+                    >
+                      <MoreVertical size={18} />
+                    </button>
+                    
+                    {activeMenuId === doc.id && (
+                      <div className="absolute right-0 mt-1 w-36 bg-white dark:bg-darkSurface border border-gray-200 dark:border-darkBorder rounded-lg shadow-lg py-1 z-50">
+                        <button onClick={() => navigate(`/workspace/${doc.id}`)} className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 flex items-center gap-2">
+                          <BookOpen size={14}/> Open
+                        </button>
+                        <button className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 flex items-center gap-2" onClick={() => toast.error("Rename coming soon")}>
+                          <Edit2 size={14}/> Rename
+                        </button>
+                        <button className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 flex items-center gap-2" onClick={() => toast.error("Download coming soon")}>
+                          <Download size={14}/> Download
+                        </button>
+                        <button 
+                          onClick={(e) => { setActiveMenuId(null); handleDelete(e, doc.id, doc.file_path); }} 
+                          className="w-full text-left px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center gap-2"
+                        >
+                          <Trash2 size={14}/> Delete
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex-1">
+                  <h3 className="font-bold text-gray-900 dark:text-slate-100 text-sm leading-tight line-clamp-2 mb-1">{doc.name}</h3>
+                  <div className="flex items-center justify-between text-xs text-gray-500 dark:text-slate-400 font-medium mt-auto pt-2">
+                    <span>{new Date(doc.created_at).toLocaleDateString()}</span>
+                    <span>{formatBytes(doc.file_size)}</span>
+                  </div>
+                </div>
+              </div>
+             );
+          })}
+        </div>
+      )}
     </div>
+  );
+}
+
+export default function BooksWithErrorBoundary(props) {
+  return (
+    <LibraryErrorBoundary>
+      <Books {...props} />
+    </LibraryErrorBoundary>
   );
 }

@@ -11,63 +11,8 @@ export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Sign up with Email & Password
-  async function signup(email, password, name) {
-    console.log(`🚀 Starting Email/Password Sign-Up for: ${email}`);
-    try {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            full_name: name || '',
-          }
-        }
-      });
-
-      if (error) throw error;
-      
-      console.log("✅ Auth created successfully. UID:", data.user?.id);
-      
-      // We don't need to manually create the profile row here if we set up the 
-      // PostgreSQL trigger (handle_new_user) in our schema. 
-      // But we can verify or handle manual inserts if needed.
-      
-      return data;
-    } catch (error) {
-      console.error("❌ Sign-Up Failed!");
-      console.error("Error Message:", error.message);
-      throw error;
-    }
-  }
-
-  // Login with Email & Password
-  async function login(email, password) {
-    console.log(`🚀 Starting Email/Password Login for: ${email}`);
-    try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (error) {
-        if (error.message.includes('Invalid login credentials')) {
-          throw new Error("Invalid email or password. Please try again.");
-        }
-        throw error;
-      }
-
-      console.log("✅ Login successful. UID:", data.user?.id);
-      return data;
-    } catch (error) {
-      console.error("❌ Login Failed!");
-      console.error("Error Message:", error.message);
-      throw error;
-    }
-  }
-
   // Google Sign In
-  async function loginWithGoogle() {
+  async function googleSignIn() {
     try {
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
@@ -136,9 +81,7 @@ export function AuthProvider({ children }) {
 
   const value = {
     currentUser,
-    signup,
-    login,
-    loginWithGoogle,
+    googleSignIn,
     logout
   };
 

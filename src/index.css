@@ -3,37 +3,45 @@
 
 @layer base {
   body {
-    @apply bg-background text-textPrimary font-sans antialiased overflow-hidden;
+    @apply bg-background text-textPrimary font-sans antialiased overflow-hidden dark:bg-darkBg dark:text-slate-100;
   }
 }
 
 @layer components {
-  /* Minimal Cards */
+  /* Minimal & Glass Cards */
   .glass-card {
-    @apply bg-surface border border-border rounded-xl shadow-soft transition-all duration-200;
+    @apply bg-surface/90 backdrop-blur-md border border-border rounded-2xl shadow-soft transition-all duration-200 dark:bg-darkSurface/80 dark:border-darkBorder dark:shadow-none;
   }
   
   .glass-card:hover {
-    @apply shadow-soft-lg border-primary/20;
+    @apply shadow-soft-lg border-primary/20 dark:border-primary/40;
+  }
+
+  .glass-card-orange {
+    @apply bg-white/90 backdrop-blur-md border border-orange-200/80 rounded-2xl shadow-soft transition-all duration-200 dark:bg-slate-900/80 dark:border-orange-500/30;
   }
   
   /* Buttons */
   .btn-primary {
-    @apply bg-primary text-white font-medium py-2.5 px-5 rounded-lg shadow-sm hover:bg-blue-700 hover:shadow transition-all duration-200 active:scale-95;
+    @apply bg-primary text-white font-medium py-2.5 px-5 rounded-xl shadow-sm hover:bg-blue-700 hover:shadow transition-all duration-200 active:scale-95;
+  }
+
+  .btn-orange {
+    @apply bg-gradient-to-r from-orange-500 to-amber-500 text-white font-semibold py-2.5 px-5 rounded-xl shadow-md hover:from-orange-600 hover:to-amber-600 hover:shadow-glow-orange transition-all duration-200 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none;
   }
   
   .btn-secondary {
-    @apply bg-white border border-border text-textSecondary font-medium py-2.5 px-5 rounded-lg shadow-sm hover:bg-gray-50 hover:text-textPrimary transition-all duration-200 active:scale-95;
+    @apply bg-white border border-border text-textSecondary font-medium py-2.5 px-5 rounded-xl shadow-sm hover:bg-gray-50 hover:text-textPrimary transition-all duration-200 active:scale-95 dark:bg-darkSurface dark:border-darkBorder dark:text-slate-300 dark:hover:bg-darkSurfaceHover dark:hover:text-white;
   }
   
   /* Input Fields */
   .input-field {
-    @apply w-full bg-white border border-border text-textPrimary placeholder-textSecondary/70 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-200 shadow-sm;
+    @apply w-full bg-white border border-border text-textPrimary placeholder-textSecondary/70 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-200 shadow-sm dark:bg-darkSurface dark:border-darkBorder dark:text-slate-100 dark:placeholder-slate-500 dark:focus:ring-primary/30 dark:focus:border-primary;
   }
 
   /* Typography */
   h1, h2, h3, h4, h5, h6 {
-    @apply font-semibold tracking-tight text-textPrimary;
+    @apply font-semibold tracking-tight text-textPrimary dark:text-slate-100;
   }
 }
 
@@ -46,10 +54,10 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  @apply bg-gray-200 rounded-full;
+  @apply bg-gray-300 rounded-full dark:bg-slate-700;
 }
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-gray-300;
+  @apply bg-gray-400 dark:bg-slate-600;
 }
 
 .scrollbar-hide::-webkit-scrollbar {

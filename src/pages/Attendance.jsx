@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { UserCheck, UserX, Plus, AlertCircle } from 'lucide-react';
+import { UserCheck, UserX, Plus, AlertCircle, Calendar } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export default function Attendance() {
@@ -27,36 +27,37 @@ export default function Attendance() {
     : 0;
 
   return (
-    <div className="page-container pb-24">
-      <div className="flex justify-between items-center mb-6">
+    <div className="flex flex-col h-full relative max-w-5xl mx-auto w-full pt-8 px-4 md:px-8 pb-12 overflow-y-auto scrollbar-hide bg-white dark:bg-darkBg text-gray-900 dark:text-slate-100 transition-colors duration-200">
+      <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-2xl font-bold gradient-text">Attendance</h1>
-          <p className="text-gray-400 text-sm">Track your class presence</p>
+          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
+            <div className="p-2 bg-blue-50 dark:bg-blue-950/60 rounded-xl text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800">
+              <UserCheck size={24} />
+            </div>
+            Attendance Tracker
+          </h1>
+          <p className="text-gray-500 dark:text-slate-400 text-sm mt-1">Track your class presence & stay above the 75% threshold</p>
         </div>
-        <button className="bg-gradient-primary p-3 rounded-full hover:opacity-90 transition-opacity">
-          <Plus size={20} className="text-white" />
-        </button>
       </div>
 
-      <div className="glass-card p-6 rounded-2xl mb-8 text-center relative overflow-hidden">
-        <div className="absolute top-0 right-0 p-4 opacity-10">
-          <UserCheck size={100} />
-        </div>
-        <h2 className="text-gray-300 text-sm mb-2">Overall Attendance</h2>
-        <div className="text-5xl font-bold mb-2">
-          <span className={overallPercentage >= 75 ? 'text-green-400' : 'text-red-400'}>
+      {/* Overall Score Card */}
+      <div className="bg-white dark:bg-darkSurface border border-gray-200 dark:border-darkBorder p-8 rounded-2xl mb-8 text-center relative overflow-hidden shadow-sm">
+        <h2 className="text-gray-500 dark:text-slate-400 text-sm font-bold uppercase tracking-wider mb-2">Overall Attendance</h2>
+        <div className="text-6xl font-extrabold mb-2">
+          <span className={overallPercentage >= 75 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>
             {overallPercentage}%
           </span>
         </div>
         {overallPercentage < 75 && (
-          <div className="flex items-center justify-center gap-2 text-red-400 text-sm mt-4 bg-red-400/10 py-2 rounded-xl border border-red-400/20">
-            <AlertCircle size={16} /> Warning: Overall attendance below 75%
+          <div className="flex items-center justify-center gap-2 text-red-600 dark:text-red-400 text-sm mt-4 bg-red-50 dark:bg-red-950/40 py-2.5 px-4 rounded-xl border border-red-200 dark:border-red-900/60 max-w-md mx-auto">
+            <AlertCircle size={16} /> Warning: Overall attendance is below the required 75%
           </div>
         )}
       </div>
 
+      {/* Subject List */}
       <div className="space-y-4">
-        <h2 className="text-lg font-bold">Subject Wise</h2>
+        <h2 className="text-lg font-bold text-gray-900 dark:text-slate-100">Subject Breakdown</h2>
         {subjects.map((sub) => {
           const percentage = Math.round((sub.presentClasses / sub.totalClasses) * 100);
           const isLow = percentage < 75;
@@ -64,42 +65,42 @@ export default function Attendance() {
           return (
             <motion.div 
               key={sub.id}
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="glass-card p-5 rounded-2xl"
+              className="bg-white dark:bg-darkSurface border border-gray-200 dark:border-darkBorder p-6 rounded-2xl shadow-sm"
             >
               <div className="flex justify-between items-start mb-4">
                 <div>
-                  <h3 className="font-semibold">{sub.name}</h3>
-                  <p className="text-xs text-gray-400">Total Classes: {sub.totalClasses}</p>
+                  <h3 className="font-bold text-base text-gray-900 dark:text-slate-100">{sub.name}</h3>
+                  <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">Classes Attended: {sub.presentClasses} of {sub.totalClasses}</p>
                 </div>
                 <div className="text-right">
-                  <span className={`text-lg font-bold ${isLow ? 'text-red-400' : 'text-green-400'}`}>
+                  <span className={`text-xl font-extrabold ${isLow ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
                     {percentage}%
                   </span>
                 </div>
               </div>
 
               {/* Progress Bar */}
-              <div className="w-full bg-white/10 rounded-full h-2 mb-4">
+              <div className="w-full bg-gray-100 dark:bg-slate-800 rounded-full h-2.5 mb-6 overflow-hidden">
                 <div 
-                  className={`h-2 rounded-full ${isLow ? 'bg-red-400' : 'bg-green-400'}`} 
+                  className={`h-full rounded-full transition-all duration-500 ${isLow ? 'bg-red-500' : 'bg-green-500'}`} 
                   style={{ width: `${percentage}%` }}
                 ></div>
               </div>
 
-              <div className="flex gap-2">
+              <div className="flex gap-3">
                 <button 
                   onClick={() => markAttendance(sub.id, true)}
-                  className="flex-1 bg-green-500/20 text-green-400 py-2 rounded-xl flex items-center justify-center gap-2 hover:bg-green-500/30 transition-colors"
+                  className="flex-1 bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800/60 py-2.5 rounded-xl flex items-center justify-center gap-2 hover:bg-green-100 dark:hover:bg-green-900/40 transition-colors font-bold text-sm cursor-pointer"
                 >
-                  <UserCheck size={16} /> Present
+                  <UserCheck size={16} /> Mark Present
                 </button>
                 <button 
                   onClick={() => markAttendance(sub.id, false)}
-                  className="flex-1 bg-red-500/20 text-red-400 py-2 rounded-xl flex items-center justify-center gap-2 hover:bg-red-500/30 transition-colors"
+                  className="flex-1 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800/60 py-2.5 rounded-xl flex items-center justify-center gap-2 hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors font-bold text-sm cursor-pointer"
                 >
-                  <UserX size={16} /> Absent
+                  <UserX size={16} /> Mark Absent
                 </button>
               </div>
             </motion.div>

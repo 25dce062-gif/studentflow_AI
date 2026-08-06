@@ -90,7 +90,7 @@ self.onmessage = async (e) => {
     
     // Chunk page by page to retain page number mapping easily
     for (const p of pagesData) {
-      const pageChunks = chunkText(p.text, 300, 50); // 300 words max, 50 word overlap
+      const pageChunks = chunkText(p.text, 800, 100); // 800 words max (~1000 tokens), 100 word overlap
       for (const textChunk of pageChunks) {
         chunks.push({
            chunkIndex: globalChunkIndex++,
@@ -121,6 +121,7 @@ self.onmessage = async (e) => {
            chunk_index: chunk.chunkIndex,
            page_number: chunk.pageNumber,
            content: chunk.content,
+           token_count: Math.ceil(chunk.content.split(/\s+/).length * 1.3),
            embedding: embeddingArray
        });
        
@@ -131,6 +132,14 @@ self.onmessage = async (e) => {
                message: `Generating embeddings: ${i + 1} / ${chunks.length} chunks...`
            });
        }
+    }
+
+    console.log("====== PDF WORKER ======");
+    console.log("Full Text Length:", fullText.length);
+    console.log("Chunks:", chunkEmbeddings.length);
+
+    if(chunkEmbeddings.length > 0){
+        console.log(chunkEmbeddings[0]);
     }
 
     self.postMessage({ 

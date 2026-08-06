@@ -81,28 +81,26 @@ export default function NotesSummarizer() {
   };
 
   return (
-    <div className="flex flex-col h-full relative max-w-7xl mx-auto w-full pt-6 px-4 md:px-8 pb-10 overflow-y-auto scrollbar-hide">
+    <div className="flex flex-col h-full relative max-w-7xl mx-auto w-full pt-8 px-4 md:px-8 pb-12 overflow-y-auto scrollbar-hide bg-white dark:bg-darkBg text-gray-900 dark:text-slate-100 transition-colors duration-200">
       
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-display font-bold text-white tracking-tight flex items-center gap-3">
-          <div className="p-2 bg-primary/20 rounded-xl text-primary border border-primary/30 shadow-[0_0_15px_rgba(251,146,60,0.3)]">
+        <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
+          <div className="p-2 bg-blue-50 dark:bg-blue-950/60 rounded-xl text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800">
             <FileText size={24} />
           </div>
           Notes Summarizer
         </h1>
-        <p className="text-white/50 text-sm mt-2 ml-1">Distill long documents into structured cinematic insights.</p>
+        <p className="text-gray-500 dark:text-slate-400 text-sm mt-1">Distill long documents into structured actionable insights.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full flex-1 min-h-[600px]">
         
         {/* Input Section */}
-        <div className="lg:col-span-4 glass-card p-6 rounded-3xl flex flex-col border border-white/5 shadow-2xl relative overflow-hidden h-fit">
-          <div className="absolute top-0 right-0 w-40 h-40 bg-primary/10 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none"></div>
-          
-          <h2 className="font-display font-semibold text-xl mb-4 text-white flex items-center justify-between z-10">
+        <div className="lg:col-span-4 bg-white dark:bg-darkSurface border border-gray-200 dark:border-darkBorder p-6 rounded-2xl flex flex-col shadow-sm relative overflow-hidden h-fit">
+          <h2 className="font-bold text-lg mb-4 flex items-center justify-between z-10 text-gray-900 dark:text-slate-100">
             Source Material
-            {selectedFile && <span className="text-xs bg-green-500/20 text-green-400 px-3 py-1 rounded-full border border-green-500/30">PDF Active</span>}
+            {selectedFile && <span className="text-xs bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-400 px-3 py-1 rounded-full border border-green-200 dark:border-green-800 font-bold">PDF Active</span>}
           </h2>
 
           <AnimatePresence mode="wait">
@@ -114,105 +112,97 @@ export default function NotesSummarizer() {
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
                 placeholder="Paste your extensive notes, articles, or transcripts here..."
-                className="input-field flex-1 min-h-[250px] resize-none mb-6 z-10"
+                className="w-full bg-gray-50 dark:bg-darkBg border border-gray-200 dark:border-darkBorder rounded-xl p-4 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-darkBg focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40 outline-none transition-all flex-1 min-h-[220px] resize-none mb-6 z-10"
               />
             ) : (
               <motion.div 
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
-                className="flex-1 min-h-[250px] w-full bg-black/40 border border-white/10 rounded-2xl p-6 flex flex-col items-center justify-center mb-6 relative z-10 overflow-hidden shadow-inner"
+                className="flex-1 min-h-[220px] w-full bg-gray-50 dark:bg-darkBg border border-gray-200 dark:border-darkBorder rounded-xl p-6 flex flex-col items-center justify-center mb-6 relative z-10 overflow-hidden"
               >
-                <div className="w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center mb-4 border border-white/10 shadow-lg">
-                  <FileIcon size={32} className="text-primary" />
+                <div className="w-14 h-14 rounded-xl bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center mb-3 border border-blue-100 dark:border-blue-800 text-blue-600 dark:text-blue-400">
+                  <FileIcon size={28} />
                 </div>
-                <p className="font-medium text-center text-white truncate w-full px-4">{selectedFile.name}</p>
-                <p className="text-xs text-white/40 mt-2 bg-white/5 px-3 py-1 rounded-full">{(selectedFile.size / 1024 / 1024).toFixed(2)} MB</p>
-                <button onClick={resetForm} className="mt-6 text-sm text-red-400 hover:text-red-300 transition-colors bg-red-500/10 px-4 py-2 rounded-lg">Remove Document</button>
+                <p className="font-bold text-center text-gray-900 dark:text-slate-100 truncate w-full px-4 text-sm">{selectedFile.name}</p>
+                <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">{(selectedFile.size / 1024 / 1024).toFixed(2)} MB</p>
+                <button onClick={resetForm} className="mt-4 text-xs font-bold text-red-600 dark:text-red-400 hover:underline cursor-pointer">Remove Document</button>
               </motion.div>
             )}
           </AnimatePresence>
 
           <div className="flex flex-col gap-3 z-10">
-            <label className="w-full cursor-pointer bg-white/5 hover:bg-white/10 border border-white/10 p-4 rounded-xl flex justify-center items-center gap-2 transition-colors group">
-              <Upload size={18} className="text-white/60 group-hover:-translate-y-1 transition-transform" />
-              <span className="text-sm font-medium text-white/80 group-hover:text-white transition-colors">Upload PDF</span>
+            <label className="w-full cursor-pointer bg-gray-50 dark:bg-darkBg hover:bg-gray-100 dark:hover:bg-darkSurfaceHover border border-gray-200 dark:border-darkBorder p-3.5 rounded-xl flex justify-center items-center gap-2 transition-colors group">
+              <Upload size={18} className="text-gray-500 dark:text-slate-400 group-hover:-translate-y-0.5 transition-transform" />
+              <span className="text-sm font-bold text-gray-700 dark:text-slate-200">Upload PDF</span>
               <input type="file" accept=".pdf" className="hidden" onChange={handleFileUpload} />
             </label>
             
             <button
               onClick={handleTextSummarize}
               disabled={isLoading || (!inputText.trim() && !selectedFile)}
-              className="w-full btn-primary flex justify-center items-center gap-2 group"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-4 rounded-xl flex justify-center items-center gap-2 transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
             >
               {isLoading ? (
                 <div className="w-5 h-5 rounded-full border-2 border-white/30 border-t-white animate-spin" />
               ) : (
                 <>
-                  <Sparkles size={18} className="text-white/80 group-hover:text-white" />
-                  Analyze Document
+                  <Sparkles size={18} />
+                  Analyze & Summarize
                 </>
               )}
             </button>
           </div>
-          {error && <p className="text-red-400 text-xs mt-4 text-center z-10 bg-red-500/10 p-2 rounded-lg">{error}</p>}
+          {error && <p className="text-red-600 dark:text-red-400 text-xs mt-4 text-center z-10 bg-red-50 dark:bg-red-950/40 p-2.5 rounded-xl border border-red-200 dark:border-red-900/60">{error}</p>}
         </div>
 
-        {/* Output Section (Structured Dashboard) */}
+        {/* Output Section */}
         <div className="lg:col-span-8 flex flex-col relative overflow-hidden min-h-[500px]">
           
           {!summaryData && !isLoading && (
-            <div className="absolute inset-0 glass-card rounded-3xl flex flex-col items-center justify-center text-center p-8 opacity-60 border border-white/5">
-              <div className="w-24 h-24 border border-white/10 rounded-full flex items-center justify-center mb-6 bg-black/20 shadow-inner">
-                <FileText size={40} className="text-white/40" />
+            <div className="bg-gray-50 dark:bg-darkSurface border border-dashed border-gray-200 dark:border-darkBorder rounded-2xl flex flex-col items-center justify-center text-center p-12 h-full">
+              <div className="w-16 h-16 rounded-2xl bg-white dark:bg-darkBg border border-gray-200 dark:border-darkBorder flex items-center justify-center mb-4 text-gray-400 dark:text-slate-500 shadow-sm">
+                <FileText size={32} />
               </div>
-              <h3 className="text-xl font-display font-semibold text-white/70 mb-2">Awaiting Analysis</h3>
-              <p className="text-sm text-white/40 max-w-sm">The AI will extract structured insights, key concepts, and actionable revision points from your text.</p>
+              <h3 className="text-lg font-bold text-gray-700 dark:text-slate-200 mb-1">Awaiting Analysis</h3>
+              <p className="text-sm text-gray-500 dark:text-slate-400 max-w-sm">The AI will extract structured insights, key concepts, and actionable revision points from your text.</p>
             </div>
           )}
           
           {isLoading && !summaryData && (
-             <div className="absolute inset-0 glass-card rounded-3xl flex flex-col items-center justify-center border border-primary/20 shadow-[0_0_50px_rgba(251,146,60,0.1)]">
-               <div className="w-24 h-24 relative mb-6">
-                 <div className="absolute inset-0 border-4 border-primary/20 rounded-full"></div>
-                 <div className="absolute inset-0 border-4 border-primary rounded-full border-t-transparent animate-spin"></div>
-                 <div className="absolute inset-0 flex items-center justify-center">
-                   <Sparkles className="text-primary animate-pulse" size={32} />
-                 </div>
-               </div>
-               <h3 className="text-xl font-display font-semibold text-white mb-2">Extracting Knowledge</h3>
-               <p className="text-sm text-primary/80 animate-pulse">Structuring data...</p>
+             <div className="bg-white dark:bg-darkSurface border border-gray-200 dark:border-darkBorder rounded-2xl flex flex-col items-center justify-center h-full p-12 shadow-sm">
+               <div className="w-16 h-16 rounded-full border-4 border-blue-100 dark:border-blue-900 border-t-blue-600 dark:border-t-blue-400 animate-spin mb-4" />
+               <h3 className="text-lg font-bold text-gray-900 dark:text-slate-100 mb-1">Extracting Knowledge</h3>
+               <p className="text-sm text-blue-600 dark:text-blue-400 font-medium">Generating structured summary...</p>
              </div>
           )}
 
           {summaryData && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col gap-6 w-full h-full">
+            <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col gap-6 w-full">
               
               {/* Title & Simple Explanation */}
-              <div className="glass-card p-6 md:p-8 rounded-3xl border border-primary/30 shadow-[0_10px_40px_rgba(251,146,60,0.15)] relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-[80px] -mr-20 -mt-20 pointer-events-none"></div>
-                
-                <h2 className="text-2xl md:text-3xl font-display font-bold text-white mb-4 relative z-10">{summaryData.title}</h2>
-                <div className="flex gap-4 items-start relative z-10 bg-black/40 p-5 rounded-2xl border border-white/5">
-                  <div className="p-3 bg-accent/20 rounded-xl text-accent shrink-0">
-                    <Lightbulb size={24} />
+              <div className="bg-white dark:bg-darkSurface border border-gray-200 dark:border-darkBorder p-6 md:p-8 rounded-2xl shadow-sm">
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-4">{summaryData.title}</h2>
+                <div className="flex gap-4 items-start bg-blue-50 dark:bg-blue-950/40 p-5 rounded-xl border border-blue-100 dark:border-blue-900/60">
+                  <div className="p-2.5 bg-blue-100 dark:bg-blue-900/60 rounded-xl text-blue-600 dark:text-blue-400 shrink-0">
+                    <Lightbulb size={22} />
                   </div>
                   <div>
-                    <h4 className="text-sm font-semibold text-accent mb-1 uppercase tracking-wider">ELI5 Summary</h4>
-                    <p className="text-white/90 leading-relaxed">{summaryData.simpleExplanation}</p>
+                    <h4 className="text-xs font-bold text-blue-700 dark:text-blue-300 mb-1 uppercase tracking-wider">Summary Overview</h4>
+                    <p className="text-gray-800 dark:text-slate-200 leading-relaxed text-sm">{summaryData.simpleExplanation}</p>
                   </div>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Key Concepts */}
-                <div className="glass-card p-6 rounded-3xl border border-white/10 flex flex-col h-full">
-                  <h3 className="text-lg font-display font-semibold text-white mb-4 flex items-center gap-2">
-                    <Key size={18} className="text-primary" /> Key Concepts
+                <div className="bg-white dark:bg-darkSurface border border-gray-200 dark:border-darkBorder p-6 rounded-2xl shadow-sm flex flex-col">
+                  <h3 className="text-base font-bold text-gray-900 dark:text-slate-100 mb-4 flex items-center gap-2">
+                    <Key size={18} className="text-blue-600 dark:text-blue-400" /> Key Concepts
                   </h3>
-                  <div className="flex flex-wrap gap-2 flex-1">
+                  <div className="flex flex-wrap gap-2">
                     {summaryData.keyConcepts.map((concept, i) => (
-                      <span key={i} className="bg-primary/10 border border-primary/20 text-primary px-3 py-1.5 rounded-lg text-sm font-medium h-fit">
+                      <span key={i} className="bg-blue-50 dark:bg-blue-950/50 border border-blue-100 dark:border-blue-800 text-blue-700 dark:text-blue-300 px-3 py-1.5 rounded-lg text-xs font-bold">
                         {concept}
                       </span>
                     ))}
@@ -220,35 +210,37 @@ export default function NotesSummarizer() {
                 </div>
 
                 {/* Quick Revision */}
-                <div className="glass-card p-6 rounded-3xl border border-secondary/30 bg-gradient-to-br from-secondary/10 to-transparent flex flex-col h-full">
-                  <h3 className="text-lg font-display font-semibold text-white mb-4 flex items-center gap-2">
-                    <BookOpen size={18} className="text-secondary" /> Quick Revision
+                <div className="bg-white dark:bg-darkSurface border border-gray-200 dark:border-darkBorder p-6 rounded-2xl shadow-sm flex flex-col">
+                  <h3 className="text-base font-bold text-gray-900 dark:text-slate-100 mb-4 flex items-center gap-2">
+                    <BookOpen size={18} className="text-indigo-600 dark:text-indigo-400" /> Quick Revision
                   </h3>
-                  <p className="text-white/80 leading-relaxed text-sm flex-1">{summaryData.quickRevision}</p>
+                  <p className="text-gray-700 dark:text-slate-300 leading-relaxed text-sm">{summaryData.quickRevision}</p>
                 </div>
               </div>
 
               {/* Important Points */}
-              <div className="glass-card p-6 md:p-8 rounded-3xl border border-white/5 flex flex-col">
-                <h3 className="text-xl font-display font-semibold text-white mb-6 flex items-center gap-2">
-                  <CheckCircle2 size={22} className="text-green-400" /> Important Points
+              <div className="bg-white dark:bg-darkSurface border border-gray-200 dark:border-darkBorder p-6 md:p-8 rounded-2xl shadow-sm">
+                <h3 className="text-lg font-bold text-gray-900 dark:text-slate-100 mb-4 flex items-center gap-2">
+                  <CheckCircle2 size={20} className="text-green-600 dark:text-green-400" /> Important Points
                 </h3>
-                <div className="space-y-4">
+                <div className="space-y-3">
                   {summaryData.importantPoints.map((point, i) => (
-                    <div key={i} className="flex gap-4 items-start bg-black/30 p-4 rounded-xl border border-white/5 hover:border-white/10 transition-colors">
-                      <div className="w-6 h-6 rounded-full bg-white/5 text-white/50 flex items-center justify-center shrink-0 text-xs font-bold font-mono">
+                    <div key={i} className="flex gap-3 items-start bg-gray-50 dark:bg-darkBg p-3.5 rounded-xl border border-gray-100 dark:border-darkBorder">
+                      <div className="w-5 h-5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 text-xs font-bold font-mono mt-0.5">
                         {i + 1}
                       </div>
-                      <p className="text-white/80 text-sm md:text-base leading-relaxed">{point}</p>
+                      <p className="text-gray-800 dark:text-slate-200 text-sm leading-relaxed">{point}</p>
                     </div>
                   ))}
                 </div>
               </div>
 
               {/* Conclusion */}
-              <div className="p-6 rounded-3xl bg-white/5 border border-white/10 text-center">
-                <p className="text-white/70 italic text-sm md:text-base">"{summaryData.conclusion}"</p>
-              </div>
+              {summaryData.conclusion && (
+                <div className="p-5 rounded-2xl bg-gray-50 dark:bg-darkBg border border-gray-200 dark:border-darkBorder text-center">
+                  <p className="text-gray-600 dark:text-slate-400 italic text-sm">"{summaryData.conclusion}"</p>
+                </div>
+              )}
 
             </motion.div>
           )}

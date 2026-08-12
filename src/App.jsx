@@ -10,7 +10,6 @@ import { ThemeProvider } from './context/ThemeContext';
 import Layout from './components/Layout';
 
 // Importing Pages
-import Splash from './pages/Splash';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Assistant from './pages/Assistant';
@@ -25,7 +24,6 @@ import FocusMode from './pages/FocusMode';
 import RevisionMode from './pages/RevisionMode';
 import Analytics from './pages/Analytics';
 import Workspace from './pages/Workspace';
-import ImageStudio from './pages/ImageStudio';
 
 import { Toaster } from 'react-hot-toast';
 
@@ -35,6 +33,12 @@ const PrivateRoute = ({ children }) => {
   return currentUser ? <Layout>{children}</Layout> : <Navigate to="/login" replace />;
 };
 
+// Public/Auth Entry Component (Redirects to /dashboard if already logged in)
+const PublicAuthRoute = () => {
+  const { currentUser } = useAuth();
+  return currentUser ? <Navigate to="/dashboard" replace /> : <Login />;
+};
+
 function App() {
   return (
     <ThemeProvider>
@@ -42,15 +46,14 @@ function App() {
         <Toaster position="top-center" toastOptions={{ style: { background: '#1e293b', color: '#f8fafc', borderRadius: '12px' } }} />
         <Router>
           <Routes>
-            {/* Public Routes */}
-            <Route path="/" element={<Splash />} />
-            <Route path="/login" element={<Login />} />
+            {/* Direct Login Page as Primary Landing & Auth Entrance */}
+            <Route path="/" element={<PublicAuthRoute />} />
+            <Route path="/login" element={<PublicAuthRoute />} />
             <Route path="/preview" element={<ModelPreview />} />
             
             {/* Protected Routes wrapped in Layout */}
             <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
             <Route path="/ai" element={<PrivateRoute><Assistant /></PrivateRoute>} />
-            <Route path="/image-studio" element={<PrivateRoute><ImageStudio /></PrivateRoute>} />
             <Route path="/library" element={<PrivateRoute><Books /></PrivateRoute>} />
             <Route path="/workspace/:documentId" element={<PrivateRoute><Workspace /></PrivateRoute>} />
             <Route path="/summarizer" element={<PrivateRoute><NotesSummarizer /></PrivateRoute>} />

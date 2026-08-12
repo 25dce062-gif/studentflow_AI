@@ -1,38 +1,45 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Home, Bot, FileText, BrainCircuit, Calendar, Sparkles, Palette } from 'lucide-react';
+import { Home, Bot, BookOpen, Layers, Target, Activity } from 'lucide-react';
 import Sidebar from './Sidebar';
+import { motion } from 'framer-motion';
 
 export default function Layout({ children }) {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const navItems = [
+  const mobileNavItems = [
     { path: '/dashboard', icon: Home, label: 'Home' },
-    { path: '/library', icon: FileText, label: 'Library' },
-    { path: '/image-studio', icon: Palette, label: 'Studio', highlight: true },
-    { path: '/ai', icon: Bot, label: 'AI Chat' },
-    { path: '/revision', icon: Sparkles, label: 'Revision' },
+    { path: '/library', icon: BookOpen, label: 'Library' },
+    { path: '/ai', icon: Bot, label: 'AI Tutor' },
+    { path: '/revision', icon: Layers, label: 'Revision' },
+    { path: '/focus', icon: Target, label: 'Focus' },
   ];
 
   return (
-    <div className="flex h-screen bg-background dark:bg-darkBg text-textPrimary dark:text-slate-100 overflow-hidden transition-colors duration-200">
+    <div className="flex h-screen bg-[#09090f] text-slate-100 overflow-hidden selection:bg-purple-500/30 selection:text-purple-200">
+      
       {/* Desktop Sidebar */}
       <Sidebar />
 
-      {/* Main Content Area */}
+      {/* Main Content Area with Ambient Lighting */}
       <div className="flex-1 flex flex-col h-screen overflow-hidden relative z-10">
-        <main className="flex-1 overflow-y-auto scrollbar-hide relative pb-20 md:pb-0 bg-background dark:bg-darkBg">
+        
+        {/* Subtle Ambient Background Mesh */}
+        <div className="absolute top-0 left-1/4 w-[500px] h-[300px] bg-purple-600/10 rounded-full blur-[120px] pointer-events-none -z-0" />
+        <div className="absolute bottom-0 right-1/4 w-[400px] h-[300px] bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none -z-0" />
+
+        <main className="flex-1 overflow-y-auto scrollbar-hide relative pb-20 md:pb-0 bg-transparent">
           <div className="h-full relative z-10">
             {children}
           </div>
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 px-3 pb-3 pt-2 bg-white/90 dark:bg-darkSurface/90 backdrop-blur-md border-t border-border dark:border-darkBorder transition-colors">
+      {/* Mobile Bottom Glass Navigation */}
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 px-3 pb-3 pt-2 bg-[#09090f]/85 backdrop-blur-xl border-t border-white/[0.08]">
         <div className="flex justify-around items-center px-1 py-1">
-          {navItems.map((item) => {
+          {mobileNavItems.map((item) => {
             const isActive = location.pathname === item.path;
             const Icon = item.icon;
             
@@ -40,35 +47,39 @@ export default function Layout({ children }) {
               <button
                 key={item.path}
                 onClick={() => navigate(item.path)}
-                className="relative flex flex-col items-center justify-center w-14 h-12 rounded-xl transition-all"
+                className="relative flex flex-col items-center justify-center w-14 h-12 rounded-xl transition-all cursor-pointer group"
               >
                 <div className="relative z-10 flex flex-col items-center">
-                  <Icon 
-                    size={20} 
-                    strokeWidth={isActive ? 2.5 : 2} 
-                    className={`${
-                      isActive 
-                        ? item.highlight 
-                          ? 'text-orange-500' 
-                          : 'text-primary' 
-                        : 'text-textSecondary dark:text-slate-400'
-                    } transition-colors`} 
-                  />
-                  <span className={`text-[10px] mt-1 font-medium transition-colors ${
+                  <div className={`p-1 rounded-lg transition-colors ${
                     isActive 
-                      ? item.highlight 
-                        ? 'text-orange-500 font-bold' 
-                        : 'text-primary font-bold' 
-                      : 'text-textSecondary dark:text-slate-400'
+                      ? 'text-purple-400' 
+                      : 'text-slate-400 group-hover:text-slate-200'
+                  }`}>
+                    <Icon 
+                      size={19} 
+                      strokeWidth={isActive ? 2.5 : 2} 
+                    />
+                  </div>
+                  <span className={`text-[10px] mt-0.5 font-medium transition-colors ${
+                    isActive 
+                      ? 'text-purple-300 font-semibold' 
+                      : 'text-slate-400'
                   }`}>
                     {item.label}
                   </span>
                 </div>
+                {isActive && (
+                  <motion.div 
+                    layoutId="mobileActive"
+                    className="absolute inset-0 bg-purple-600/15 rounded-xl border border-purple-500/30"
+                  />
+                )}
               </button>
             );
           })}
         </div>
       </div>
+
     </div>
   );
 }

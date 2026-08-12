@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import { Send, Bot, User, Trash2, Copy, Edit2, Check, X, Search, Plus, MessageSquare, Menu, FileText, Sparkles } from 'lucide-react';
+import { Send, Bot, User, Trash2, Copy, Edit2, Check, X, Search, Plus, MessageSquare, Menu, FileText, Sparkles, Zap } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeKatex from 'rehype-katex';
@@ -54,30 +54,30 @@ const ChatMessage = React.memo(({ msg }) => {
       animate={{ opacity: 1, y: 0 }}
       className={`flex w-full ${isUser ? 'justify-end' : 'justify-start'} group mb-8`}
     >
-      <div className={`max-w-[90%] md:max-w-[85%] flex gap-4 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
+      <div className={`max-w-[92%] md:max-w-[85%] flex gap-3.5 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
         <div className="flex-shrink-0 mt-1">
           {isUser ? (
-            <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-950/60 flex items-center justify-center border border-blue-200 dark:border-blue-800">
-              <User size={16} className="text-blue-600 dark:text-blue-400" />
+            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center shadow-[0_0_12px_rgba(139,92,246,0.3)]">
+              <User size={15} className="text-white" />
             </div>
           ) : (
-            <div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 flex items-center justify-center">
-              <Bot size={16} className="text-gray-600 dark:text-slate-300" />
+            <div className="w-8 h-8 rounded-full bg-purple-500/15 border border-purple-500/30 flex items-center justify-center shadow-[0_0_12px_rgba(139,92,246,0.2)]">
+              <Bot size={16} className="text-purple-400" />
             </div>
           )}
         </div>
 
         <div className="flex flex-col relative max-w-full overflow-hidden">
           <div className={`flex items-center gap-2 mb-1 px-1 ${isUser ? 'justify-end' : 'justify-start'}`}>
-            <span className="text-[11px] font-semibold text-gray-500 dark:text-slate-400">{isUser ? 'You' : 'StudyFlow AI'}</span>
-            <span className="text-[10px] text-gray-400 dark:text-slate-500">{timeString}</span>
+            <span className="text-[11px] font-semibold text-slate-400">{isUser ? 'You' : 'Student AI'}</span>
+            <span className="text-[10px] text-slate-500">{timeString}</span>
           </div>
 
-          <div className={`px-6 py-4 relative overflow-hidden ${isUser
-              ? 'bg-blue-600 text-white shadow-md rounded-3xl rounded-tr-sm'
-              : 'bg-white dark:bg-darkSurface border border-gray-200 dark:border-darkBorder text-gray-800 dark:text-slate-100 rounded-3xl rounded-tl-sm shadow-sm'
+          <div className={`px-5 py-4 relative overflow-hidden ${isUser
+              ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-[0_0_25px_rgba(139,92,246,0.25)] rounded-2xl rounded-tr-sm'
+              : 'glass-card border-white/[0.08] text-slate-100 rounded-2xl rounded-tl-sm shadow-sm'
             }`}>
-            <div className={`prose prose-sm md:prose-base max-w-none prose-p:leading-relaxed break-words ${isUser ? 'prose-invert' : 'dark:prose-invert'}`}>
+            <div className={`prose prose-sm md:prose-base max-w-none prose-p:leading-relaxed break-words prose-invert`}>
               <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
                 rehypePlugins={[rehypeKatex]}
@@ -88,25 +88,25 @@ const ChatMessage = React.memo(({ msg }) => {
 
                     if (!inline && match) {
                       return (
-                        <div className="relative group/code rounded-lg overflow-hidden my-4 border border-gray-200 dark:border-slate-700">
-                          <div className="flex items-center justify-between px-4 py-2 bg-gray-50 dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700">
-                            <span className="text-xs font-mono text-gray-500 dark:text-slate-400">{match[1]}</span>
+                        <div className="relative group/code rounded-xl overflow-hidden my-4 border border-white/[0.08] bg-[#0c0c16]">
+                          <div className="flex items-center justify-between px-4 py-2 bg-white/[0.03] border-b border-white/[0.08]">
+                            <span className="text-xs font-mono text-purple-400">{match[1]}</span>
                             <button
                               onClick={() => {
                                 navigator.clipboard.writeText(codeString);
                                 toast.success("Code copied!");
                               }}
-                              className="text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors"
+                              className="text-slate-400 hover:text-white transition-colors cursor-pointer"
                               title="Copy Code"
                             >
-                              <Copy size={14} />
+                              <Copy size={13} />
                             </button>
                           </div>
                           <SyntaxHighlighter
                             style={tomorrow}
                             language={match[1]}
                             PreTag="div"
-                            customStyle={{ margin: 0, padding: '1rem', background: '#0f172a', fontSize: '0.875rem' }}
+                            customStyle={{ margin: 0, padding: '1rem', background: '#0a0a14', fontSize: '0.875rem' }}
                             {...props}
                           >
                             {codeString}
@@ -115,7 +115,7 @@ const ChatMessage = React.memo(({ msg }) => {
                       );
                     }
                     return (
-                      <code className={`px-1.5 py-0.5 rounded font-mono text-sm ${isUser ? 'bg-blue-700/50 text-white' : 'bg-gray-100 dark:bg-slate-800 text-blue-600 dark:text-blue-400'}`} {...props}>
+                      <code className={`px-1.5 py-0.5 rounded font-mono text-xs ${isUser ? 'bg-purple-700/50 text-white' : 'bg-purple-500/15 text-purple-300 border border-purple-500/20'}`} {...props}>
                         {children}
                       </code>
                     );
@@ -129,9 +129,12 @@ const ChatMessage = React.memo(({ msg }) => {
 
           {!isUser && (
             <div className="flex gap-2 mt-2 ml-1 opacity-0 group-hover:opacity-100 transition-opacity">
-              <button onClick={handleCopy} className="flex items-center gap-1 text-xs text-gray-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors bg-gray-50 dark:bg-darkSurface px-2 py-1 rounded border border-gray-200 dark:border-darkBorder">
-                {copied ? <Check size={12} className="text-green-500" /> : <Copy size={12} />}
-                {copied ? 'Copied' : 'Copy'}
+              <button 
+                onClick={handleCopy} 
+                className="flex items-center gap-1 text-[11px] text-slate-400 hover:text-purple-300 transition-colors bg-white/[0.03] hover:bg-white/[0.08] px-2.5 py-1 rounded-lg border border-white/[0.08] cursor-pointer"
+              >
+                {copied ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
+                <span>{copied ? 'Copied' : 'Copy'}</span>
               </button>
             </div>
           )}
@@ -188,15 +191,12 @@ export default function Assistant() {
           if (existing) {
             setActiveConvId(existing.id);
           } else {
-            // Setup a new chat context for this document
             handleNewChat();
             if (linkedDocId) setActiveDocument({ id: linkedDocId, name: location.state?.documentName || 'Linked Document' });
             toast.success(`Started new chat for ${location.state?.documentName || 'Document'}`);
           }
-          // Clear state so reload doesn't trigger again
           navigate(location.pathname, { replace: true, state: {} });
         } else if (data.length > 0 && !activeConvId) {
-          // Auto select latest
           setActiveConvId(data[0].id);
         }
       }
@@ -211,7 +211,6 @@ export default function Assistant() {
       return;
     }
 
-    // Set linked document ID if active convo has one
     const activeConv = conversations.find(c => c.id === activeConvId);
     if (activeConv?.document_id) {
       if (activeDocumentId !== activeConv.document_id) {
@@ -301,7 +300,7 @@ export default function Assistant() {
     }
   };
 
-  // 7. Auto Title Generation (Background)
+  // 7. Auto Title Generation
   const generateAutoTitle = async (convId, userText) => {
     try {
       const apiKey = import.meta.env.VITE_GROQ_API_KEY;
@@ -312,8 +311,12 @@ export default function Assistant() {
         headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           model: "llama-3.3-70b-versatile",
-          messages: [{ role: "system", content: "You are a title generator. Generate a very short, concise title (max 4 words) for this user message. Output ONLY the title, no quotes, no extra text." }, { role: "user", content: userText }],
-          temperature: 0.3, max_tokens: 10
+          messages: [
+            { role: "system", content: "You are a title generator. Generate a very short, concise title (max 4 words) for this user message. Output ONLY the title, no quotes, no extra text." },
+            { role: "user", content: userText }
+          ],
+          temperature: 0.3,
+          max_tokens: 10
         })
       });
       const data = await response.json();
@@ -322,10 +325,12 @@ export default function Assistant() {
         await supabase.from('conversations').update({ title }).eq('id', convId);
         setConversations(prev => prev.map(c => c.id === convId ? { ...c, title } : c));
       }
-    } catch (e) { console.error("Auto title failed", e); }
+    } catch (e) { 
+      console.error("Auto title failed", e); 
+    }
   };
 
-  // 8. Advanced Streaming handleSend
+  // 8. Streaming handleSend
   const handleSend = useCallback(async () => {
     const text = input.trim();
     if (!text || isLoading) return;
@@ -337,7 +342,6 @@ export default function Assistant() {
     setInput("");
     setIsLoading(true);
 
-    // Optimistic UI for User
     const tempUserId = Date.now().toString();
     setMessages(prev => [...prev, { id: tempUserId, role: "user", content: text, created_at: new Date().toISOString() }]);
 
@@ -345,7 +349,6 @@ export default function Assistant() {
       let currentConvId = activeConvId;
       let isNewConv = false;
 
-      // Create conversation if it doesn't exist
       if (!currentConvId) {
         isNewConv = true;
         const { data: conv, error: convErr } = await supabase
@@ -362,7 +365,6 @@ export default function Assistant() {
         setActiveConvId(currentConvId);
         setConversations(prev => [conv, ...prev]);
       } else {
-        // Bump updated_at (can just update local state to float it to top)
         setConversations(prev => {
           const arr = [...prev];
           const idx = arr.findIndex(c => c.id === currentConvId);
@@ -375,7 +377,6 @@ export default function Assistant() {
         });
       }
 
-      // Save user message to DB
       await supabase.from('messages').insert({
         conversation_id: currentConvId,
         user_id: currentUser.id,
@@ -383,7 +384,6 @@ export default function Assistant() {
         content: text
       });
 
-      // Prepare AI Context
       const apiKey = import.meta.env.VITE_GROQ_API_KEY;
       if (!apiKey) throw new Error("Groq API key missing in .env");
 
@@ -409,15 +409,14 @@ export default function Assistant() {
       const apiMessages = [
         {
           role: "system",
-          content: "You are StudyFlow AI, a premium world-class study assistant. Format your answers beautifully using Markdown. Use code blocks with language identifiers where appropriate. Provide clear, detailed explanations. ALWAYS prioritize the provided PDF context if it exists. Cite the page number when using the PDF context. IMPORTANT: NEVER wrap your entire response in a markdown code block (``` or ```markdown). Return plain Markdown directly. Only use code blocks for actual programming code (e.g., ```java, ```python, etc.)."
+          content: "You are Student AI, a world-class study companion. Format your answers beautifully using Markdown. Use code blocks with language identifiers where appropriate. Provide clear, step-by-step explanations. ALWAYS prioritize the provided PDF context if it exists. Cite the page number when using the PDF context. IMPORTANT: NEVER wrap your entire response in a markdown code block (``` or ```markdown). Return plain Markdown directly."
             + documentContext
-            + (!activeDocumentId ? "\n\nCRITICAL RULE: If the user asks about a document, PDF, or context that is not provided, do not try to guess. Politely say: 'Please upload a document first.'" : "")
+            + (!activeDocumentId ? "\n\nCRITICAL RULE: If the user asks about a document, PDF, or context that is not provided, do not try to guess. Politely say: 'Please upload or select a document first.'" : "")
         },
         ...messages.slice(-10).map(m => ({ role: m.role, content: m.content })),
         { role: "user", content: text }
       ];
 
-      // Fetch from Groq
       const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
@@ -454,16 +453,12 @@ export default function Assistant() {
         }
       }
 
-      // Save AI Response
       await supabase.from('messages').insert({
         conversation_id: currentConvId,
         user_id: currentUser.id,
         role: 'assistant',
         content: botContent
       });
-
-      // Replace temp ID with actual fetched one later, or just refetch. 
-      // For now, it's fine since it will persist on reload.
 
       if (isNewConv) {
         generateAutoTitle(currentConvId, text);
@@ -480,47 +475,57 @@ export default function Assistant() {
     }
   }, [input, messages, activeConvId, activeDocumentId, currentUser, scrollToBottom]);
 
-  // Filtering
   const filteredConversations = conversations.filter(c => c.title?.toLowerCase().includes(searchQuery.toLowerCase()));
 
   return (
-    <div className="flex h-[calc(100vh-80px)] w-full relative bg-white dark:bg-darkBg overflow-hidden rounded-2xl border border-gray-200 dark:border-darkBorder shadow-sm transition-colors duration-200">
+    <div className="flex h-full w-full relative bg-[#09090f] overflow-hidden">
 
-      {/* --- Sidebar --- */}
-      <div className={`${sidebarOpen ? 'flex' : 'hidden'} md:flex flex-col absolute md:relative z-40 w-72 h-full bg-gray-50 dark:bg-darkSurface border-r border-gray-200 dark:border-darkBorder transition-all duration-300`}>
+      {/* --- Chat History Sidebar --- */}
+      <div className={`${sidebarOpen ? 'flex' : 'hidden'} md:flex flex-col absolute md:relative z-40 w-72 h-full bg-[#0d0c18]/95 backdrop-blur-2xl border-r border-white/[0.08] transition-all duration-300 shrink-0`}>
 
         <div className="p-4 flex gap-2">
-          <button onClick={handleNewChat} className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-white dark:bg-darkSurfaceHover border border-gray-200 dark:border-darkBorder hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl font-semibold text-gray-700 dark:text-slate-200 transition-all shadow-sm cursor-pointer">
-            <Plus size={18} /> New Chat
+          <button 
+            onClick={handleNewChat} 
+            className="flex-1 btn-primary py-2.5 px-3 text-xs font-semibold"
+          >
+            <Plus size={16} /> 
+            <span>New Chat</span>
           </button>
-          <button onClick={() => setSidebarOpen(false)} className="md:hidden p-3 text-gray-500 dark:text-slate-400 hover:bg-gray-200 dark:hover:bg-slate-800 rounded-xl border border-gray-200 dark:border-darkBorder bg-white dark:bg-darkSurface">
-            <X size={18} />
+          <button 
+            onClick={() => setSidebarOpen(false)} 
+            className="md:hidden p-2.5 text-slate-400 hover:text-white bg-white/[0.04] rounded-xl border border-white/[0.08]"
+          >
+            <X size={16} />
           </button>
         </div>
 
         <div className="px-4 pb-2 relative">
-          <Search size={16} className="absolute left-7 top-1/2 -translate-y-1/2 text-gray-400 dark:text-slate-500" />
+          <Search size={14} className="absolute left-7 top-1/2 -translate-y-1/2 text-slate-500" />
           <input
             type="text"
-            placeholder="Search history..."
+            placeholder="Search threads..."
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            className="w-full bg-white dark:bg-darkBg border border-gray-200 dark:border-darkBorder rounded-xl py-2 pl-9 pr-3 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/30 focus:border-blue-400 transition-all"
+            className="input-field py-2 pl-9 pr-3 text-xs"
           />
         </div>
 
-        <div className="flex-1 overflow-y-auto p-2 space-y-1 scrollbar-hide mt-2">
+        <div className="flex-1 overflow-y-auto p-2 space-y-1 scrollbar-hide mt-1">
           {filteredConversations.length === 0 ? (
-            <p className="text-center text-gray-400 dark:text-slate-500 text-sm mt-10">No conversations found.</p>
+            <p className="text-center text-slate-500 text-xs mt-10">No chat history found.</p>
           ) : (
             filteredConversations.map(conv => (
               <div
                 key={conv.id}
                 onClick={() => { setActiveConvId(conv.id); if (window.innerWidth < 768) setSidebarOpen(false); }}
-                className={`group flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all ${activeConvId === conv.id ? 'bg-white dark:bg-darkSurfaceHover border border-gray-200 dark:border-darkBorder shadow-sm' : 'hover:bg-gray-100 dark:hover:bg-slate-800/60 border border-transparent'}`}
+                className={`group flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-all ${
+                  activeConvId === conv.id 
+                    ? 'bg-purple-600/15 border border-purple-500/30 text-purple-200 shadow-[0_0_15px_rgba(139,92,246,0.15)]' 
+                    : 'hover:bg-white/[0.04] text-slate-400 hover:text-slate-200 border border-transparent'
+                }`}
               >
-                <div className="flex items-center gap-3 overflow-hidden">
-                  <MessageSquare size={16} className={activeConvId === conv.id ? 'text-blue-500 dark:text-blue-400' : 'text-gray-400 dark:text-slate-500'} />
+                <div className="flex items-center gap-2.5 overflow-hidden">
+                  <MessageSquare size={15} className={activeConvId === conv.id ? 'text-purple-400' : 'text-slate-500'} />
 
                   {editingConvId === conv.id ? (
                     <div className="flex items-center gap-1">
@@ -528,26 +533,26 @@ export default function Assistant() {
                         type="text"
                         value={editTitle}
                         onChange={e => setEditTitle(e.target.value)}
-                        className="text-sm font-medium bg-white dark:bg-darkBg border border-blue-300 dark:border-blue-600 rounded px-1 w-28 text-gray-900 dark:text-slate-100 focus:outline-none"
+                        className="text-xs bg-black/40 border border-purple-500/40 rounded px-1.5 py-0.5 text-white focus:outline-none"
                         autoFocus
                       />
-                      <button onClick={saveRename} className="text-green-600 hover:bg-green-50 dark:hover:bg-green-950/40 p-1 rounded"><Check size={14} /></button>
-                      <button onClick={(e) => { e.stopPropagation(); setEditingConvId(null); }} className="text-gray-500 hover:bg-gray-100 dark:hover:bg-slate-800 p-1 rounded"><X size={14} /></button>
+                      <button onClick={saveRename} className="text-emerald-400 hover:bg-emerald-500/20 p-1 rounded"><Check size={12} /></button>
+                      <button onClick={(e) => { e.stopPropagation(); setEditingConvId(null); }} className="text-slate-400 hover:bg-white/10 p-1 rounded"><X size={12} /></button>
                     </div>
                   ) : (
-                    <div className="flex flex-col overflow-hidden">
-                      <span className={`text-sm truncate font-medium ${activeConvId === conv.id ? 'text-gray-900 dark:text-slate-100' : 'text-gray-600 dark:text-slate-400'}`}>{conv.title}</span>
-                      {conv.document_id && <span className="text-[10px] text-blue-500 dark:text-blue-400 font-semibold flex items-center gap-1 mt-0.5"><FileText size={10} /> PDF Linked</span>}
+                    <div className="flex flex-col overflow-hidden text-left">
+                      <span className={`text-xs truncate font-medium ${activeConvId === conv.id ? 'text-slate-100 font-semibold' : 'text-slate-300'}`}>{conv.title}</span>
+                      {conv.document_id && <span className="text-[9px] text-purple-400 font-semibold flex items-center gap-1 mt-0.5"><FileText size={9} /> PDF Linked</span>}
                     </div>
                   )}
                 </div>
 
                 <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <button onClick={(e) => startRename(conv.id, conv.title, e)} className="p-1.5 text-gray-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-slate-800 rounded-lg">
-                    <Edit2 size={14} />
+                  <button onClick={(e) => startRename(conv.id, conv.title, e)} className="p-1 text-slate-400 hover:text-purple-300 hover:bg-white/[0.06] rounded-lg">
+                    <Edit2 size={12} />
                   </button>
-                  <button onClick={(e) => deleteConversation(conv.id, e)} className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg">
-                    <Trash2 size={14} />
+                  <button onClick={(e) => deleteConversation(conv.id, e)} className="p-1 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg">
+                    <Trash2 size={12} />
                   </button>
                 </div>
               </div>
@@ -555,56 +560,68 @@ export default function Assistant() {
           )}
         </div>
 
-        <div className="p-4 border-t border-gray-200 dark:border-darkBorder bg-gray-50 dark:bg-darkSurface">
-          <button onClick={deleteAllConversations} className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-gray-500 dark:text-slate-400 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600 dark:hover:text-red-400 hover:border-red-200 border border-transparent transition-all text-sm font-semibold cursor-pointer">
-            <Trash2 size={16} /> Delete All Chats
+        <div className="p-3 border-t border-white/[0.06] bg-[#09090f]/80">
+          <button 
+            onClick={deleteAllConversations} 
+            className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-all text-xs font-semibold cursor-pointer"
+          >
+            <Trash2 size={13} /> 
+            <span>Clear All History</span>
           </button>
         </div>
       </div>
 
-      {/* --- Main Chat Area --- */}
-      <div className="flex-1 flex flex-col h-full bg-white dark:bg-darkBg relative transition-colors">
+      {/* --- Main Chat Stage --- */}
+      <div className="flex-1 flex flex-col h-full bg-[#09090f] relative overflow-hidden">
 
-        {/* Header */}
-        <div className="flex flex-col border-b border-gray-100 dark:border-darkBorder bg-white/80 dark:bg-darkBg/80 backdrop-blur-md z-10 shrink-0">
-          <div className="flex justify-between items-center px-6 py-4">
-            <div className="flex items-center gap-4">
+        {/* Top Chat Header */}
+        <div className="flex flex-col border-b border-white/[0.08] bg-[#09090f]/80 backdrop-blur-xl z-10 shrink-0">
+          <div className="flex justify-between items-center px-6 py-3.5">
+            <div className="flex items-center gap-3.5">
               {!sidebarOpen && (
-                <button onClick={() => setSidebarOpen(true)} className="p-2 text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800 rounded-xl transition-colors">
-                  <Menu size={20} />
+                <button 
+                  onClick={() => setSidebarOpen(true)} 
+                  className="p-2 text-slate-400 hover:text-white hover:bg-white/[0.05] rounded-xl transition-colors"
+                >
+                  <Menu size={18} />
                 </button>
               )}
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center border border-blue-100 dark:border-blue-900/60 text-blue-600 dark:text-blue-400">
-                  <Bot size={20} />
+                <div className="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 shadow-[0_0_15px_rgba(139,92,246,0.25)]">
+                  <Bot size={18} />
                 </div>
                 <div>
-                  <h1 className="text-lg font-bold text-gray-900 dark:text-slate-100 leading-tight">StudyFlow AI</h1>
-                  <p className="text-xs text-gray-500 dark:text-slate-400 font-medium">Your personal AI tutor (Groq Llama 3.3)</p>
+                  <h1 className="text-sm font-bold text-white leading-tight flex items-center gap-2">
+                    Student AI Tutor
+                    <span className="text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                      Llama 3.3 70B
+                    </span>
+                  </h1>
+                  <p className="text-[11px] text-slate-400 font-medium">Conversational Study & Deep Logic Engine</p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Active Document Indicator */}
+          {/* Active Document Indicator Banner */}
           <AnimatePresence>
             {activeDocument && (
               <motion.div
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
-                className="px-6 py-2 bg-blue-50/50 dark:bg-blue-950/40 border-t border-blue-100 dark:border-blue-900/60 flex items-center justify-between overflow-hidden"
+                className="px-6 py-2 bg-purple-500/10 border-t border-purple-500/20 flex items-center justify-between overflow-hidden"
               >
                 <div className="flex items-center gap-2 overflow-hidden">
-                  <FileText size={14} className="text-blue-600 dark:text-blue-400 shrink-0" />
-                  <span className="text-xs font-semibold text-gray-700 dark:text-slate-300 truncate">
-                    <span className="text-blue-600 dark:text-blue-400 mr-1">📄 Current Document:</span>
+                  <FileText size={14} className="text-purple-400 shrink-0" />
+                  <span className="text-xs font-semibold text-purple-200 truncate">
+                    <span className="text-purple-400 mr-1">📄 Active Context:</span>
                     {activeDocument.name}
                   </span>
                 </div>
                 <button
                   onClick={() => clearActiveDocument()}
-                  className="text-xs font-bold text-gray-500 dark:text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 px-2 py-1 rounded-lg transition-colors flex items-center gap-1 shrink-0"
+                  className="text-xs font-bold text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 px-2 py-1 rounded-lg transition-colors flex items-center gap-1 shrink-0 cursor-pointer"
                 >
                   <X size={12} /> Remove
                 </button>
@@ -613,37 +630,35 @@ export default function Assistant() {
           </AnimatePresence>
         </div>
 
-        {/* Messages */}
+        {/* Messages Scroll Area */}
         <div className="flex-1 overflow-y-auto scrollbar-hide px-4 md:px-8 py-6">
           {messages.length === 0 && !isLoading ? (
-            <div className="h-full flex flex-col items-center justify-center text-center max-w-lg mx-auto pb-20">
-              <div className="w-16 h-16 bg-blue-50 dark:bg-blue-950/60 rounded-3xl flex items-center justify-center border border-blue-100 dark:border-blue-900/60 mb-6 shadow-sm">
-                <Sparkles className="text-blue-600 dark:text-blue-400" size={28} />
+            <div className="h-full flex flex-col items-center justify-center text-center max-w-xl mx-auto pb-12">
+              <div className="w-16 h-16 bg-purple-500/15 border border-purple-500/30 rounded-3xl flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(139,92,246,0.3)]">
+                <Sparkles className="text-purple-400" size={28} />
               </div>
 
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-3 tracking-tight">
-                {activeDocumentId ? 'Ask questions about your document.' : 'How can I help you learn today?'}
+              <h2 className="text-2xl font-bold text-white mb-2 tracking-tight font-display">
+                {activeDocumentId ? 'Ask anything about your document' : 'What would you like to master today?'}
               </h2>
-              <p className="text-sm text-gray-500 dark:text-slate-400 mb-10 font-medium">
-                I am your personal AI tutor. Ask me to explain complex topics, write code, or summarize your notes.
+              <p className="text-sm text-slate-400 mb-8 max-w-md font-normal leading-relaxed">
+                Your AI tutor can break down complex textbook concepts, solve problems step-by-step, generate revision tests, or summarize notes.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
                 {[
-                  activeDocumentId ? "Summarize this document" : "Explain quantum entanglement",
-                  activeDocumentId ? "What are the key concepts?" : "Help me debug React",
-                  activeDocumentId ? "Extract the important definitions" : "Create a calculus study plan",
-                  activeDocumentId ? "Generate practice questions" : "Write a Python sort script"
+                  activeDocumentId ? "Summarize key concepts in this PDF" : "Explain quantum computing simply",
+                  activeDocumentId ? "Extract all formulas & definitions" : "Debug my JavaScript function",
+                  activeDocumentId ? "Generate 5 practice exam questions" : "Create a 3-day study schedule",
+                  activeDocumentId ? "Explain the conclusion in plain English" : "Compare Mitosis vs Meiosis"
                 ].map((prompt, i) => (
                   <button
                     key={i}
                     onClick={() => setInput(prompt)}
-                    className="p-4 text-left rounded-2xl text-sm font-semibold text-gray-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-blue-400 bg-white dark:bg-darkSurface border border-gray-200 dark:border-darkBorder hover:border-blue-300 dark:hover:border-blue-700 transition-all shadow-sm"
+                    className="glass-card-hover p-3.5 text-left rounded-2xl text-xs font-semibold text-slate-300 hover:text-purple-200 border-white/[0.08] flex items-center gap-2.5 cursor-pointer"
                   >
-                    <span className="flex items-center gap-2">
-                      <Sparkles size={16} className="text-blue-500" />
-                      {prompt}
-                    </span>
+                    <Sparkles size={14} className="text-purple-400 shrink-0" />
+                    <span className="truncate">{prompt}</span>
                   </button>
                 ))}
               </div>
@@ -657,16 +672,16 @@ export default function Assistant() {
               {/* Typing Indicator */}
               {isLoading && !messages.find(m => m.id === "temp-bot-msg")?.content && (
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex justify-start w-full mb-8">
-                  <div className="flex gap-4 max-w-[80%]">
+                  <div className="flex gap-3.5 max-w-[80%]">
                     <div className="flex-shrink-0 mt-1">
-                      <div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 flex items-center justify-center">
-                        <Bot size={16} className="text-gray-500 dark:text-slate-400" />
+                      <div className="w-8 h-8 rounded-full bg-purple-500/15 border border-purple-500/30 flex items-center justify-center">
+                        <Bot size={15} className="text-purple-400" />
                       </div>
                     </div>
-                    <div className="bg-white dark:bg-darkSurface border border-gray-200 dark:border-darkBorder px-6 py-4 rounded-3xl rounded-tl-sm flex items-center gap-1.5 h-[52px] shadow-sm">
-                      <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                      <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                      <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                    <div className="glass-card px-5 py-3.5 rounded-2xl rounded-tl-sm flex items-center gap-1.5 h-[48px]">
+                      <div className="w-1.5 h-1.5 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                      <div className="w-1.5 h-1.5 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                      <div className="w-1.5 h-1.5 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                     </div>
                   </div>
                 </motion.div>
@@ -676,9 +691,9 @@ export default function Assistant() {
           <div ref={messagesEndRef} className="h-4" />
         </div>
 
-        {/* Input Area */}
-        <div className="p-4 md:p-6 bg-white dark:bg-darkBg shrink-0 w-full max-w-[850px] mx-auto sticky bottom-0 transition-colors">
-          <div className="bg-white dark:bg-darkSurface border border-gray-300 dark:border-darkBorder rounded-[24px] flex items-end gap-2 p-2 shadow-soft focus-within:border-blue-400 focus-within:ring-4 focus-within:ring-blue-500/10 transition-all">
+        {/* Floating Input Dock */}
+        <div className="p-4 md:p-6 bg-gradient-to-t from-[#09090f] via-[#09090f]/90 to-transparent shrink-0 w-full max-w-[850px] mx-auto sticky bottom-0">
+          <div className="glass-card border-white/[0.1] focus-within:border-purple-500/50 focus-within:shadow-[0_0_30px_rgba(139,92,246,0.2)] rounded-2xl flex items-end gap-2 p-2 transition-all">
             <textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -688,23 +703,24 @@ export default function Assistant() {
                   handleSend();
                 }
               }}
-              placeholder={activeDocumentId ? "Ask a question about this document..." : "Message StudyFlow AI..."}
-              className="flex-1 bg-transparent border-none outline-none resize-none max-h-32 py-3 pl-4 text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 font-sans text-[15px] font-medium scrollbar-hide"
+              placeholder={activeDocumentId ? "Ask anything about this document..." : "Ask Student AI anything..."}
+              className="flex-1 bg-transparent border-none outline-none resize-none max-h-32 py-2.5 pl-4 text-white placeholder-slate-500 font-sans text-sm font-normal scrollbar-hide"
               rows={1}
             />
             <button
               onClick={() => handleSend()}
               disabled={!input.trim() || isLoading}
-              className={`p-3 m-1 rounded-2xl transition-all flex items-center justify-center shrink-0 cursor-pointer ${input.trim() && !isLoading
-                  ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-md hover:shadow-lg'
-                  : 'bg-gray-100 dark:bg-slate-800 text-gray-400 dark:text-slate-600 cursor-not-allowed'
-                }`}
+              className={`p-2.5 rounded-xl transition-all flex items-center justify-center shrink-0 cursor-pointer ${
+                input.trim() && !isLoading
+                  ? 'btn-primary shadow-[0_0_20px_rgba(139,92,246,0.4)]'
+                  : 'bg-white/[0.04] text-slate-600 cursor-not-allowed border border-white/[0.04]'
+              }`}
             >
-              <Send size={20} />
+              <Send size={16} />
             </button>
           </div>
-          <p className="text-center text-xs text-gray-400 dark:text-slate-500 mt-3 font-medium">
-            AI can make mistakes. Verify important information.
+          <p className="text-center text-[11px] text-slate-500 mt-2 font-medium">
+            Student AI processes live queries with Groq Llama 3.3 70B.
           </p>
         </div>
 

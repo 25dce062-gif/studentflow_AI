@@ -8,41 +8,43 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: '#fcfcfc',
-        surface: '#ffffff',
-        surfaceHover: '#f9fafb',
-        primary: '#2563eb', // Blue 600
-        secondary: '#4b5563', // Gray 600
-        accent: '#f97316', // Orange 500
-        brandOrange: {
-          50: '#fff7ed',
-          100: '#ffedd5',
-          200: '#fed7aa',
-          300: '#fdba74',
-          400: '#fb923c',
-          500: '#f97316',
-          600: '#ea580c',
-          700: '#c2410c',
-          800: '#9a3412',
-          900: '#7c2d12',
-        },
-        darkBg: '#090d16',
-        darkSurface: '#111827',
-        darkSurfaceHover: '#1f2937',
-        darkBorder: '#1f2937',
-        textPrimary: '#111827', // Gray 900
-        textSecondary: '#6b7280', // Gray 500
-        border: '#e5e7eb', // Gray 200
+        background: '#09090f',
+        surface: '#12111d',
+        surfaceHover: '#1a1829',
+        primary: '#8b5cf6', // Violet 500
+        secondary: '#94a3b8',
+        accent: '#8b5cf6',
+        darkBg: '#09090f',
+        darkSurface: '#12111d',
+        darkSurfaceHover: '#1a1829',
+        darkBorder: 'rgba(255, 255, 255, 0.08)',
+        textPrimary: '#f8fafc',
+        textSecondary: '#94a3b8',
+        border: 'rgba(255, 255, 255, 0.08)',
+        purpleAccent: {
+          50: '#f5f3ff',
+          100: '#ede9fe',
+          200: '#ddd6fe',
+          300: '#c4b5fd',
+          400: '#a78bfa',
+          500: '#8b5cf6',
+          600: '#7c3aed',
+          700: '#6d28d9',
+          800: '#5b21b6',
+          900: '#4c1d95',
+          950: '#2e1065',
+        }
       },
       fontFamily: {
         sans: ['Inter', 'Outfit', 'sans-serif'],
         display: ['Outfit', 'Inter', 'sans-serif'],
       },
       boxShadow: {
-        'soft': '0 4px 20px rgba(0, 0, 0, 0.05)',
-        'soft-lg': '0 8px 30px rgba(0, 0, 0, 0.08)',
-        'glow-orange': '0 0 25px rgba(249, 115, 22, 0.35)',
-        'glow-blue': '0 0 25px rgba(37, 99, 235, 0.35)',
+        'soft': '0 4px 20px rgba(0, 0, 0, 0.25)',
+        'soft-lg': '0 8px 30px rgba(0, 0, 0, 0.4)',
+        'glow-purple': '0 0 30px rgba(139, 92, 246, 0.35)',
+        'glow-purple-lg': '0 0 50px rgba(139, 92, 246, 0.55)',
+        'glow-sm': '0 0 15px rgba(139, 92, 246, 0.25)',
       }
     },
   },

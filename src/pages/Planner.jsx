@@ -94,7 +94,7 @@ export default function Planner() {
   };
 
   const progressPercentage = ((totalTime - timeLeft) / totalTime) * 100;
-  const strokeDashoffset = 283 - (283 * progressPercentage) / 100; // 283 is approx circumference of r=45
+  const strokeDashoffset = 283 - (283 * progressPercentage) / 100;
 
   const addTask = async (e) => {
     e.preventDefault();
@@ -156,17 +156,21 @@ export default function Planner() {
   const taskProgress = tasks.length > 0 ? Math.round((tasks.filter(t => t.completed).length / tasks.length) * 100) : 0;
 
   return (
-    <div className="flex flex-col h-full relative max-w-7xl mx-auto w-full pt-8 px-4 md:px-8 pb-12 overflow-y-auto scrollbar-hide bg-white dark:bg-darkBg text-gray-900 dark:text-slate-100 transition-colors duration-200">
+    <div className="flex flex-col h-full relative max-w-7xl mx-auto w-full pt-8 px-4 md:px-8 pb-12 overflow-y-auto scrollbar-hide bg-[#09090f] text-slate-100">
       
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-          <div className="p-2 bg-blue-50 dark:bg-blue-950/60 rounded-xl text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 text-xs font-semibold mb-2">
+          <Sparkles size={13} className="text-purple-400" />
+          <span>AI Schedule Architect</span>
+        </div>
+        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white font-display flex items-center gap-3">
+          <div className="p-2 bg-purple-500/15 border border-purple-500/25 rounded-2xl text-purple-400">
             <CalendarIcon size={24} />
           </div>
           Study Planner
         </h1>
-        <p className="text-gray-500 dark:text-slate-400 text-sm mt-2 ml-1">Organize your time and let AI build your perfect timeline.</p>
+        <p className="text-slate-400 text-xs sm:text-sm mt-1">Organize study goals and let AI assemble an optimal revision timeline.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full flex-1 min-h-0">
@@ -174,131 +178,140 @@ export default function Planner() {
         {/* LEFT COLUMN: Tasks & AI Timeline */}
         <div className="lg:col-span-7 flex flex-col gap-6 overflow-hidden">
           
-          <div className="bg-white dark:bg-darkSurface p-6 rounded-2xl border border-gray-200 dark:border-darkBorder shadow-sm flex flex-col min-h-[350px]">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-lg font-bold flex items-center gap-2 text-gray-900 dark:text-slate-100">
-                <Target size={20} className="text-blue-600 dark:text-blue-400" /> Today's Goals
+          <div className="glass-card p-6 rounded-3xl flex flex-col min-h-[320px]">
+            <div className="flex justify-between items-center mb-5">
+              <h2 className="text-base font-bold flex items-center gap-2 text-white font-display">
+                <Target size={18} className="text-purple-400" /> Today's Goals
               </h2>
               <div className="flex items-center gap-3">
-                <span className="text-sm font-bold text-gray-500 dark:text-slate-400">{taskProgress}% Done</span>
-                <div className="w-24 h-2 bg-gray-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                  <div className="h-full bg-blue-600 dark:bg-blue-500 rounded-full transition-all duration-500" style={{ width: `${taskProgress}%` }}></div>
+                <span className="text-xs font-bold text-slate-400">{taskProgress}% Done</span>
+                <div className="w-20 h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
+                  <div className="h-full bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full transition-all duration-500" style={{ width: `${taskProgress}%` }} />
                 </div>
               </div>
             </div>
             
-            <form onSubmit={addTask} className="mb-6 flex gap-3 relative z-10">
+            <form onSubmit={addTask} className="mb-5 flex gap-2">
               <input 
                 type="text" 
                 value={newTask}
                 onChange={(e) => setNewTask(e.target.value)}
                 placeholder="Add a new study goal..."
-                className="flex-1 bg-gray-50 dark:bg-darkBg border border-gray-200 dark:border-darkBorder rounded-xl px-4 py-2.5 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-darkBg focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40 outline-none transition-all"
+                className="input-field py-2.5 px-3.5 text-xs flex-1"
               />
-              <button type="submit" disabled={!newTask.trim()} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl flex items-center justify-center px-4 transition-colors cursor-pointer">
-                <Plus size={20} />
+              <button 
+                type="submit" 
+                disabled={!newTask.trim()} 
+                className="btn-primary py-2.5 px-4 text-xs disabled:opacity-40"
+              >
+                <Plus size={16} />
               </button>
             </form>
 
-            <div className="space-y-3 overflow-y-auto scrollbar-hide flex-1 pb-4 relative z-10 pr-2">
+            <div className="space-y-2.5 overflow-y-auto scrollbar-hide flex-1 pb-2">
               {tasks.map((task) => (
                 <div 
                   key={task.id}
-                  className={`p-3.5 rounded-xl flex items-center gap-4 transition-all border ${
-                    task.completed ? 'bg-gray-50 dark:bg-darkBg/60 border-transparent opacity-60' : 'bg-white dark:bg-darkBg border-gray-200 dark:border-darkBorder hover:border-blue-200 dark:hover:border-blue-800 shadow-sm'
+                  className={`p-3 rounded-xl flex items-center gap-3 transition-all border ${
+                    task.completed 
+                      ? 'bg-white/[0.01] border-white/[0.04] opacity-50' 
+                      : 'glass-card-hover border-white/[0.08]'
                   }`}
                 >
                   <button onClick={() => toggleTask(task.id, task.completed)} className="focus:outline-none shrink-0 group cursor-pointer">
                     {task.completed ? (
-                      <CheckCircle className="text-green-500" size={20} />
+                      <CheckCircle className="text-emerald-400" size={18} />
                     ) : (
-                      <Circle className="text-gray-300 dark:text-slate-600 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors" size={20} />
+                      <Circle className="text-slate-600 group-hover:text-purple-400 transition-colors" size={18} />
                     )}
                   </button>
-                  <span className={`flex-1 text-sm ${task.completed ? 'line-through text-gray-400 dark:text-slate-500' : 'text-gray-800 dark:text-slate-200 font-medium'}`}>
+                  <span className={`flex-1 text-xs ${task.completed ? 'line-through text-slate-500' : 'text-slate-200 font-medium'}`}>
                     {task.title}
                   </span>
-                  <button onClick={() => deleteTask(task.id)} className="text-gray-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-400 transition-colors p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer">
-                    <Trash2 size={16} />
+                  <button 
+                    onClick={() => deleteTask(task.id)} 
+                    className="text-slate-500 hover:text-rose-400 transition-colors p-1 rounded hover:bg-rose-500/10 cursor-pointer"
+                  >
+                    <Trash2 size={14} />
                   </button>
                 </div>
               ))}
               {tasks.length === 0 && (
-                <div className="flex flex-col items-center justify-center h-full text-gray-400 dark:text-slate-500 min-h-[100px]">
-                  <p className="text-sm">Your goal list is empty.</p>
+                <div className="flex flex-col items-center justify-center h-full text-slate-500 min-h-[100px] text-xs">
+                  <p>Your goal list is currently clear.</p>
                 </div>
               )}
             </div>
           </div>
 
           {/* AI Timeline */}
-          <div className="bg-white dark:bg-darkSurface p-6 rounded-2xl border border-gray-200 dark:border-darkBorder shadow-sm relative overflow-hidden flex flex-col flex-1 min-h-[300px]">
-             <div className="flex justify-between items-center mb-6 relative z-10">
-              <h2 className="text-lg font-bold flex items-center gap-2 text-gray-900 dark:text-slate-100">
-                <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center border border-blue-100 dark:border-blue-800">
-                  <Sparkles size={16} className="text-blue-600 dark:text-blue-400" />
+          <div className="glass-card p-6 rounded-3xl flex flex-col flex-1 min-h-[280px]">
+             <div className="flex justify-between items-center mb-5">
+              <h2 className="text-base font-bold flex items-center gap-2 text-white font-display">
+                <div className="w-7 h-7 rounded-xl bg-purple-500/15 border border-purple-500/25 flex items-center justify-center text-purple-400">
+                  <Sparkles size={14} />
                 </div>
-                AI Timeline
+                AI Timeline Engine
               </h2>
               <button 
                 onClick={getAiSuggestions}
                 disabled={isAiLoading || tasks.length === 0}
-                className="bg-gray-100 dark:bg-darkBg hover:bg-gray-200 dark:hover:bg-darkSurfaceHover text-gray-700 dark:text-slate-200 py-2 px-4 text-sm font-bold rounded-xl border border-gray-200 dark:border-darkBorder transition-colors disabled:opacity-50 cursor-pointer"
+                className="btn-secondary py-1.5 px-3.5 text-xs font-semibold disabled:opacity-40"
               >
-                {isAiLoading ? 'Generating...' : 'Generate Timeline'}
+                {isAiLoading ? 'Synthesizing...' : 'Generate Timeline'}
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto scrollbar-hide relative z-10">
+            <div className="flex-1 overflow-y-auto scrollbar-hide">
                {!aiSchedule && !isAiLoading && (
-                 <div className="h-full flex flex-col items-center justify-center text-center opacity-70 p-4">
-                    <CalendarIcon size={32} className="mb-3 text-gray-400 dark:text-slate-500" />
-                    <p className="text-sm text-gray-500 dark:text-slate-400">Click generate to let the AI organize your goals into a structured timeline.</p>
+                 <div className="h-full flex flex-col items-center justify-center text-center p-4 text-slate-500">
+                    <CalendarIcon size={28} className="mb-2 text-purple-400 opacity-60" />
+                    <p className="text-xs max-w-xs">Click generate to let AI organize your tasks into an optimal study schedule.</p>
                  </div>
                )}
 
                {isAiLoading && (
                  <div className="h-full flex flex-col items-center justify-center">
                     <div className="flex gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-blue-600 dark:bg-blue-400 animate-bounce" style={{ animationDelay: '0ms' }} />
-                      <span className="w-2.5 h-2.5 rounded-full bg-blue-600 dark:bg-blue-400 animate-bounce" style={{ animationDelay: '150ms' }} />
-                      <span className="w-2.5 h-2.5 rounded-full bg-blue-600 dark:bg-blue-400 animate-bounce" style={{ animationDelay: '300ms' }} />
+                      <span className="w-2 h-2 rounded-full bg-purple-400 animate-bounce" style={{ animationDelay: '0ms' }} />
+                      <span className="w-2 h-2 rounded-full bg-purple-400 animate-bounce" style={{ animationDelay: '150ms' }} />
+                      <span className="w-2 h-2 rounded-full bg-purple-400 animate-bounce" style={{ animationDelay: '300ms' }} />
                     </div>
                  </div>
                )}
 
                {aiSchedule && (
-                 <div className="space-y-4">
+                 <div className="space-y-3">
                     {aiSchedule.schedule.map((event, i) => (
-                      <div key={i} className="flex gap-4 items-start">
+                      <div key={i} className="flex gap-3 items-start">
                         <div className="flex flex-col items-center">
-                          <div className={`w-3 h-3 rounded-full mt-2 ${
-                            event.type === 'break' ? 'bg-green-500' : 
-                            event.type === 'revision' ? 'bg-purple-500' :
-                            'bg-blue-600 dark:bg-blue-400'
-                          }`}></div>
+                          <div className={`w-2.5 h-2.5 rounded-full mt-2 ${
+                            event.type === 'break' ? 'bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.4)]' : 
+                            event.type === 'revision' ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.4)]' :
+                            'bg-purple-500 shadow-[0_0_8px_rgba(139,92,246,0.4)]'
+                          }`} />
                           {i !== aiSchedule.schedule.length - 1 && (
-                            <div className="w-px h-full bg-gray-200 dark:bg-darkBorder mt-2 min-h-[40px]"></div>
+                            <div className="w-px h-full bg-white/[0.08] mt-1.5 min-h-[35px]" />
                           )}
                         </div>
-                        <div className="flex-1 bg-gray-50 dark:bg-darkBg border border-gray-200 dark:border-darkBorder p-4 rounded-xl hover:border-blue-200 dark:hover:border-blue-800 transition-colors shadow-sm">
+                        <div className="flex-1 glass-card p-3.5 rounded-xl border-white/[0.08]">
                           <div className="flex justify-between items-start mb-1">
-                             <span className="text-xs font-mono font-bold text-blue-600 dark:text-blue-400">{event.timeSlot}</span>
-                             <span className="text-xs bg-white dark:bg-darkSurface border border-gray-200 dark:border-darkBorder px-2 py-0.5 rounded text-gray-500 dark:text-slate-400 font-bold">{event.duration}</span>
+                             <span className="text-[11px] font-mono font-bold text-purple-300">{event.timeSlot}</span>
+                             <span className="text-[10px] bg-white/[0.04] border border-white/[0.08] px-2 py-0.5 rounded-md text-slate-400 font-bold">{event.duration}</span>
                           </div>
-                          <h4 className="font-bold text-gray-900 dark:text-slate-100 mb-2">{event.task}</h4>
-                          <span className={`text-[10px] uppercase tracking-wider font-bold px-2 py-1 rounded-md ${
-                            event.priority === 'High' ? 'bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400' :
-                            event.priority === 'Medium' ? 'bg-yellow-50 dark:bg-yellow-950/40 text-yellow-600 dark:text-yellow-400' :
-                            'bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-slate-400'
+                          <h4 className="font-bold text-xs text-white mb-1.5">{event.task}</h4>
+                          <span className={`text-[9px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-md ${
+                            event.priority === 'High' ? 'bg-rose-500/15 text-rose-300 border border-rose-500/25' :
+                            event.priority === 'Medium' ? 'bg-amber-500/15 text-amber-300 border border-amber-500/25' :
+                            'bg-white/[0.04] text-slate-400 border border-white/[0.08]'
                           }`}>
                             {event.priority} Priority
                           </span>
                         </div>
                       </div>
                     ))}
-                    <div className="mt-6 p-4 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/60 text-center">
-                      <p className="text-sm text-blue-700 dark:text-blue-300 font-medium italic">"{aiSchedule.dailyAdvice}"</p>
+                    <div className="mt-4 p-3.5 rounded-xl bg-purple-500/10 border border-purple-500/20 text-center">
+                      <p className="text-xs text-purple-200 italic">"{aiSchedule.dailyAdvice}"</p>
                     </div>
                  </div>
                )}
@@ -308,23 +321,21 @@ export default function Planner() {
 
         {/* RIGHT COLUMN: Focus Timer */}
         <div className="lg:col-span-5 flex flex-col gap-6">
-          <div className={`bg-white dark:bg-darkSurface p-8 rounded-2xl text-center relative overflow-hidden border shadow-sm transition-all duration-300 ${
-            isActive && timerMode !== 'break' ? 'border-blue-600 dark:border-blue-500 shadow-md' : 'border-gray-200 dark:border-darkBorder'
-          }`}>
-            <h2 className="text-lg font-bold mb-8 relative z-10 flex items-center justify-center gap-2 text-gray-900 dark:text-slate-100">
-              <Clock size={18} className="text-blue-600 dark:text-blue-400" /> Focus Timer
+          <div className="glass-card p-6 rounded-3xl text-center">
+            <h2 className="text-base font-bold mb-6 flex items-center justify-center gap-2 text-white font-display">
+              <Clock size={16} className="text-purple-400" /> Focus Timer
             </h2>
 
             {/* Circular Progress Timer */}
-            <div className="relative w-56 h-56 mx-auto mb-10 flex items-center justify-center z-10">
+            <div className="relative w-48 h-48 mx-auto mb-8 flex items-center justify-center">
               <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="45" fill="none" className="stroke-gray-100 dark:stroke-slate-800" strokeWidth="4" />
+                <circle cx="50" cy="50" r="44" fill="none" className="stroke-white/[0.05]" strokeWidth="4" />
                 <circle 
                   cx="50" 
                   cy="50" 
-                  r="45" 
+                  r="44" 
                   fill="none" 
-                  stroke={isActive ? "#2563eb" : "#94a3b8"}
+                  stroke={isActive ? "#8b5cf6" : "#64748b"}
                   strokeWidth="4"
                   strokeLinecap="round"
                   strokeDasharray="283"
@@ -333,61 +344,95 @@ export default function Planner() {
                 />
               </svg>
               <div className="absolute flex flex-col items-center">
-                <div className={`text-4xl font-bold tracking-tight transition-colors ${isActive ? 'text-blue-600 dark:text-blue-400' : 'text-gray-900 dark:text-slate-100'}`}>
+                <div className={`text-3xl font-black font-mono tracking-tight transition-colors ${isActive ? 'text-purple-300' : 'text-white'}`}>
                   {formatTime(timeLeft)}
                 </div>
                 {timeLeft === 0 && (
-                  <span className="text-xs font-bold text-green-500 mt-2 uppercase tracking-widest animate-pulse">Complete</span>
+                  <span className="text-[10px] font-bold text-emerald-400 mt-1 uppercase tracking-widest animate-pulse">Complete</span>
                 )}
               </div>
             </div>
 
             {/* Controls */}
-            <div className="flex justify-center gap-4 mb-8 relative z-10">
+            <div className="flex justify-center gap-3 mb-6">
               <button 
                 onClick={toggleTimer}
                 disabled={timeLeft === 0}
-                className={`w-14 h-14 rounded-full flex items-center justify-center transition-all shadow-sm disabled:opacity-50 cursor-pointer ${
+                className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                   isActive 
-                    ? 'bg-gray-100 dark:bg-slate-800 text-gray-800 dark:text-slate-200 hover:bg-gray-200 dark:hover:bg-slate-700' 
-                    : 'bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:-translate-y-0.5'
+                    ? 'bg-white/[0.08] text-white hover:bg-white/[0.12]' 
+                    : 'btn-primary shadow-[0_0_20px_rgba(139,92,246,0.4)]'
                 }`}
               >
-                {isActive ? <Pause fill="currentColor" size={24} /> : <Play fill="currentColor" size={24} className="ml-1" />}
+                {isActive ? <Pause fill="currentColor" size={18} /> : <Play fill="currentColor" size={18} className="ml-0.5" />}
               </button>
               <button 
                 onClick={resetTimer}
-                className="w-14 h-14 rounded-full bg-white dark:bg-darkBg border border-gray-200 dark:border-darkBorder text-gray-500 dark:text-slate-400 flex items-center justify-center hover:bg-gray-50 dark:hover:bg-darkSurfaceHover hover:text-gray-900 dark:hover:text-white transition-colors shadow-sm cursor-pointer"
+                className="w-12 h-12 rounded-full glass-card border-white/10 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
                 title="Reset Timer"
               >
-                <RotateCcw size={20} />
+                <RotateCcw size={16} />
               </button>
             </div>
 
             {/* Presets Grid */}
-            <div className="grid grid-cols-2 gap-3 relative z-10">
-              <button onClick={() => setTimerPreset(25, 'pomodoro')} className={`p-3 rounded-xl border flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer ${timerMode === 'pomodoro' ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 font-bold' : 'bg-white dark:bg-darkBg border-gray-200 dark:border-darkBorder text-gray-500 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-darkSurfaceHover hover:text-gray-900 dark:hover:text-white'}`}>
-                <Coffee size={16} /> <span className="text-xs">Pomodoro (25m)</span>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button 
+                onClick={() => setTimerPreset(25, 'pomodoro')} 
+                className={`p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1 transition-all text-xs cursor-pointer ${
+                  timerMode === 'pomodoro' 
+                    ? 'bg-purple-600/20 border-purple-500 text-purple-200' 
+                    : 'glass-card-hover border-white/[0.08] text-slate-400 hover:text-white'
+                }`}
+              >
+                <Coffee size={14} /> 
+                <span className="text-[11px]">Pomodoro (25m)</span>
               </button>
-              <button onClick={() => setTimerPreset(60, 'focus')} className={`p-3 rounded-xl border flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer ${timerMode === 'focus' ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 font-bold' : 'bg-white dark:bg-darkBg border-gray-200 dark:border-darkBorder text-gray-500 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-darkSurfaceHover hover:text-gray-900 dark:hover:text-white'}`}>
-                <Zap size={16} /> <span className="text-xs">Deep Focus (60m)</span>
+              
+              <button 
+                onClick={() => setTimerPreset(60, 'focus')} 
+                className={`p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1 transition-all text-xs cursor-pointer ${
+                  timerMode === 'focus' 
+                    ? 'bg-purple-600/20 border-purple-500 text-purple-200' 
+                    : 'glass-card-hover border-white/[0.08] text-slate-400 hover:text-white'
+                }`}
+              >
+                <Zap size={14} /> 
+                <span className="text-[11px]">Deep Focus (60m)</span>
               </button>
-              <button onClick={() => setTimerPreset(15, 'revision')} className={`p-3 rounded-xl border flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer ${timerMode === 'revision' ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 font-bold' : 'bg-white dark:bg-darkBg border-gray-200 dark:border-darkBorder text-gray-500 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-darkSurfaceHover hover:text-gray-900 dark:hover:text-white'}`}>
-                <BookOpen size={16} /> <span className="text-xs">Revision (15m)</span>
+              
+              <button 
+                onClick={() => setTimerPreset(15, 'revision')} 
+                className={`p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1 transition-all text-xs cursor-pointer ${
+                  timerMode === 'revision' 
+                    ? 'bg-purple-600/20 border-purple-500 text-purple-200' 
+                    : 'glass-card-hover border-white/[0.08] text-slate-400 hover:text-white'
+                }`}
+              >
+                <BookOpen size={14} /> 
+                <span className="text-[11px]">Quick Review (15m)</span>
               </button>
               
               <form onSubmit={setCustomTimer} className="relative flex items-stretch">
                 <input 
                   type="number"
-                  placeholder="Mins"
+                  placeholder="Custom Mins"
                   min="1"
                   max="999"
                   value={customMinutes}
                   onChange={(e) => setCustomMinutes(e.target.value)}
-                  className={`w-full text-center text-sm rounded-xl border transition-colors focus:outline-none ${timerMode === 'custom' ? 'border-blue-600 dark:border-blue-400 bg-white dark:bg-darkBg text-gray-900 dark:text-slate-100 font-bold' : 'border-gray-200 dark:border-darkBorder bg-white dark:bg-darkBg text-gray-900 dark:text-slate-100 focus:border-blue-300'}`}
+                  className={`w-full text-center text-[11px] rounded-xl border transition-colors focus:outline-none ${
+                    timerMode === 'custom' 
+                      ? 'border-purple-500 bg-purple-600/15 text-white font-bold' 
+                      : 'input-field'
+                  }`}
                 />
-                <button type="submit" disabled={!customMinutes} className="absolute right-0 inset-y-0 px-3 text-gray-400 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 disabled:opacity-0 flex items-center justify-center cursor-pointer">
-                  <CheckCircle size={14} />
+                <button 
+                  type="submit" 
+                  disabled={!customMinutes} 
+                  className="absolute right-0 inset-y-0 px-2.5 text-slate-400 hover:text-purple-300 disabled:opacity-0 flex items-center justify-center cursor-pointer"
+                >
+                  <CheckCircle size={13} />
                 </button>
               </form>
             </div>

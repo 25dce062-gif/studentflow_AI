@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BookOpen, CheckCircle, XCircle, BrainCircuit, ChevronRight, FileText, Download, Save, PlayCircle, Loader2 } from 'lucide-react';
+import { BookOpen, CheckCircle, XCircle, BrainCircuit, ChevronRight, FileText, Download, Save, PlayCircle, Loader2, Sparkles, HelpCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { generateMCQs } from '../services/ai';
 import { semanticSearch } from '../services/documentService';
@@ -59,7 +59,7 @@ export default function MCQGenerator() {
       if (searchResults && searchResults.length > 0) {
           context = searchResults.map(r => `[Page ${r.page_number || '?'}]\n${r.content}`).join("\n\n");
       } else {
-          toast("No relevant documents found for this topic. Using general knowledge.", { icon: '⚠️' });
+          toast("No relevant documents found in vault. Using general curriculum knowledge.", { icon: '✨' });
       }
 
       const promptTopic = `${topic} (Type: ${questionType})`;
@@ -93,16 +93,20 @@ export default function MCQGenerator() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-white dark:bg-darkBg font-sans text-gray-900 dark:text-slate-100 w-full max-w-[1600px] mx-auto px-4 sm:px-8 py-8 overflow-y-auto scrollbar-hide transition-colors duration-200">
+    <div className="flex flex-col h-full bg-[#09090f] font-sans text-slate-100 w-full max-w-[1600px] mx-auto px-4 sm:px-8 py-8 overflow-y-auto scrollbar-hide">
       
       {/* Header Area */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-10">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-8">
         <div>
-          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight flex items-center gap-3">
-            <BrainCircuit className="text-blue-600 dark:text-blue-400" size={32} /> MCQ Generator
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 text-xs font-semibold mb-2">
+            <Sparkles size={13} className="text-purple-400" />
+            <span>AI Exam Preparation</span>
+          </div>
+          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white font-display flex items-center gap-3">
+            <BrainCircuit className="text-purple-400" size={32} /> MCQ Generator
           </h1>
-          <p className="text-gray-500 dark:text-slate-400 font-medium mt-2 max-w-lg">
-            Generate exam-ready multiple choice questions from your study materials.
+          <p className="text-slate-400 font-medium text-xs sm:text-sm mt-1 max-w-lg">
+            Generate exam-accurate multiple choice questions and quizzes straight from your uploaded materials.
           </p>
         </div>
         
@@ -110,36 +114,38 @@ export default function MCQGenerator() {
           <button 
             onClick={handleGenerate}
             disabled={isLoading || !topic.trim()}
-            className="shrink-0 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-bold flex items-center gap-2 shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="shrink-0 btn-primary py-2.5 px-6 text-xs font-semibold disabled:opacity-40"
           >
-            {isLoading ? <Loader2 className="animate-spin" size={18} /> : <BrainCircuit size={18} />}
-            Generate Questions
+            {isLoading ? <Loader2 className="animate-spin" size={16} /> : <BrainCircuit size={16} />}
+            <span>Generate Questions</span>
           </button>
         </div>
       </div>
 
       {/* Main Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-20">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-24">
         
         {/* Left Column: Generator Controls */}
         <div className="lg:col-span-4 space-y-6">
-          <div className="bg-white dark:bg-darkSurface border border-gray-200 dark:border-darkBorder rounded-2xl p-6 shadow-sm">
-            <h3 className="font-bold text-gray-900 dark:text-slate-100 mb-6 text-lg">Generator Settings</h3>
+          <div className="glass-card rounded-2xl p-6">
+            <h3 className="font-bold text-white mb-5 text-sm font-display flex items-center gap-2">
+              <Sparkles size={16} className="text-purple-400"/> Generator Settings
+            </h3>
             
-            <div className="space-y-5">
+            <div className="space-y-4">
               {/* PDF Selection */}
               <div>
-                <label className="block text-sm font-bold text-gray-700 dark:text-slate-300 mb-2">Source Material</label>
+                <label className="block text-xs font-bold text-slate-300 mb-1.5 uppercase tracking-wider">Source Material</label>
                 <div className="relative">
-                  <FileText className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-slate-500" size={18} />
+                  <FileText className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
                   <select 
                     value={selectedDocument}
                     onChange={(e) => setSelectedDocument(e.target.value)}
-                    className="w-full bg-gray-50 dark:bg-darkBg border border-gray-200 dark:border-darkBorder rounded-xl py-2.5 pl-10 pr-4 text-sm font-medium text-gray-900 dark:text-slate-100 focus:bg-white dark:focus:bg-darkBg focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none appearance-none"
+                    className="input-field py-2.5 pl-10 text-xs appearance-none cursor-pointer"
                   >
-                    <option value="all">Search Entire Library</option>
+                    <option value="all" className="bg-[#0e0d1b] text-slate-200">Search Entire Vault</option>
                     {documents.map(doc => (
-                      <option key={doc.id} value={doc.id}>{doc.name}</option>
+                      <option key={doc.id} value={doc.id} className="bg-[#0e0d1b] text-slate-200">{doc.name}</option>
                     ))}
                   </select>
                 </div>
@@ -147,42 +153,42 @@ export default function MCQGenerator() {
 
               {/* Topic */}
               <div>
-                <label className="block text-sm font-bold text-gray-700 dark:text-slate-300 mb-2">Topic or Focus Area</label>
+                <label className="block text-xs font-bold text-slate-300 mb-1.5 uppercase tracking-wider">Topic or Focus Area</label>
                 <input 
                   type="text" 
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
-                  placeholder="e.g. Photosynthesis, Newton's Laws"
-                  className="w-full bg-gray-50 dark:bg-darkBg border border-gray-200 dark:border-darkBorder rounded-xl py-2.5 px-4 text-sm font-medium text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-darkBg focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none"
+                  placeholder="e.g. Photosynthesis, Newton's Laws, RDBMS"
+                  className="input-field py-2.5 px-3 text-xs"
                 />
               </div>
 
               {/* Question Type */}
               <div>
-                <label className="block text-sm font-bold text-gray-700 dark:text-slate-300 mb-2">Question Type</label>
+                <label className="block text-xs font-bold text-slate-300 mb-1.5 uppercase tracking-wider">Question Format</label>
                 <select 
                   value={questionType}
                   onChange={(e) => setQuestionType(e.target.value)}
-                  className="w-full bg-gray-50 dark:bg-darkBg border border-gray-200 dark:border-darkBorder rounded-xl py-2.5 px-4 text-sm font-medium text-gray-900 dark:text-slate-100 focus:bg-white dark:focus:bg-darkBg focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none"
+                  className="input-field py-2.5 px-3 text-xs appearance-none cursor-pointer"
                 >
-                  <option value="MCQ">Multiple Choice (MCQ)</option>
-                  <option value="True/False">True / False</option>
-                  <option value="Fill in the Blanks">Fill in the Blanks</option>
+                  <option value="MCQ" className="bg-[#0e0d1b] text-slate-200">Multiple Choice (MCQ)</option>
+                  <option value="True/False" className="bg-[#0e0d1b] text-slate-200">True / False</option>
+                  <option value="Fill in the Blanks" className="bg-[#0e0d1b] text-slate-200">Fill in the Blanks</option>
                 </select>
               </div>
 
               {/* Number of Questions */}
               <div>
-                <label className="block text-sm font-bold text-gray-700 dark:text-slate-300 mb-2">Number of Questions</label>
+                <label className="block text-xs font-bold text-slate-300 mb-1.5 uppercase tracking-wider">Question Count</label>
                 <div className="grid grid-cols-4 gap-2">
                   {[5, 10, 20, 50].map(num => (
                     <button
                       key={num}
                       onClick={() => setCount(num)}
-                      className={`py-2 rounded-xl border text-sm transition-all font-bold cursor-pointer ${
+                      className={`py-2 rounded-xl border text-xs transition-all font-bold cursor-pointer ${
                         count === num 
-                          ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-600 dark:border-blue-500 text-blue-700 dark:text-blue-400' 
-                          : 'bg-white dark:bg-darkBg border-gray-200 dark:border-darkBorder text-gray-500 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-white'
+                          ? 'bg-purple-600/20 border-purple-500 text-purple-200 shadow-[0_0_12px_rgba(139,92,246,0.2)]' 
+                          : 'glass-card border-white/[0.08] text-slate-400 hover:text-slate-200'
                       }`}
                     >
                       {num}
@@ -193,16 +199,16 @@ export default function MCQGenerator() {
               
               {/* Difficulty */}
               <div>
-                <label className="block text-sm font-bold text-gray-700 dark:text-slate-300 mb-2">Difficulty</label>
+                <label className="block text-xs font-bold text-slate-300 mb-1.5 uppercase tracking-wider">Difficulty Level</label>
                 <div className="grid grid-cols-3 gap-2">
                   {['Easy', 'Medium', 'Hard'].map(lvl => (
                     <button
                       key={lvl}
                       onClick={() => setDifficulty(lvl)}
-                      className={`py-2 rounded-xl border text-sm transition-all font-bold cursor-pointer ${
+                      className={`py-2 rounded-xl border text-xs transition-all font-bold cursor-pointer ${
                         difficulty === lvl 
-                          ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-600 dark:border-blue-500 text-blue-700 dark:text-blue-400' 
-                          : 'bg-white dark:bg-darkBg border-gray-200 dark:border-darkBorder text-gray-500 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-white'
+                          ? 'bg-purple-600/20 border-purple-500 text-purple-200 shadow-[0_0_12px_rgba(139,92,246,0.2)]' 
+                          : 'glass-card border-white/[0.08] text-slate-400 hover:text-slate-200'
                       }`}
                     >
                       {lvl}
@@ -212,7 +218,7 @@ export default function MCQGenerator() {
               </div>
 
               {error && (
-                <div className="p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-red-600 dark:text-red-400 text-sm font-medium">
+                <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-medium">
                   {error}
                 </div>
               )}
@@ -225,35 +231,33 @@ export default function MCQGenerator() {
         <div className="lg:col-span-8">
           
           {isLoading ? (
-            <div className="flex flex-col items-center justify-center h-64 w-full bg-white dark:bg-darkSurface border border-gray-200 dark:border-darkBorder rounded-2xl shadow-sm">
-              <Loader2 className="animate-spin text-blue-600 dark:text-blue-400 mb-4" size={40} />
-              <p className="text-gray-500 dark:text-slate-400 font-medium">Analyzing material and synthesizing questions...</p>
+            <div className="flex flex-col items-center justify-center h-72 w-full glass-card rounded-2xl">
+              <Loader2 className="animate-spin text-purple-400 mb-3" size={36} />
+              <p className="text-slate-400 text-xs font-medium">Analyzing material and synthesizing questions...</p>
             </div>
           ) : mcqs.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-[500px] w-full bg-gray-50 dark:bg-darkSurface border border-gray-200 dark:border-darkBorder border-dashed rounded-2xl text-center px-6">
-              <div className="w-20 h-20 bg-white dark:bg-darkBg rounded-full flex items-center justify-center text-gray-300 dark:text-slate-600 mb-4 shadow-sm">
-                <BrainCircuit size={40} />
+            <div className="flex flex-col items-center justify-center h-[460px] w-full glass-card rounded-2xl text-center px-6">
+              <div className="w-16 h-16 bg-purple-500/15 border border-purple-500/25 rounded-2xl flex items-center justify-center text-purple-400 mb-4 shadow-[0_0_20px_rgba(139,92,246,0.2)]">
+                <BrainCircuit size={32} />
               </div>
-              <h2 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-2">No Questions Generated Yet</h2>
-              <p className="text-gray-500 dark:text-slate-400 max-w-sm">Configure your settings on the left and click generate to create custom questions based on your study materials.</p>
+              <h2 className="text-base font-bold text-white mb-1">No Questions Generated Yet</h2>
+              <p className="text-slate-400 text-xs max-w-sm">Configure your topic and preferences on the left to build a custom interactive exam deck.</p>
             </div>
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-4">
               
-              {/* Results Header (if test submitted) */}
+              {/* Results Header */}
               {showResults && (
-                <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="flex justify-between items-center bg-white dark:bg-darkSurface border border-gray-200 dark:border-darkBorder p-6 rounded-2xl shadow-sm">
+                <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="glass-card bg-purple-600/15 border-purple-500/40 p-6 rounded-2xl shadow-[0_0_25px_rgba(139,92,246,0.2)] flex justify-between items-center">
                   <div>
-                    <h2 className="font-extrabold text-2xl text-gray-900 dark:text-slate-100">Quiz Results</h2>
-                    <p className="text-sm text-gray-500 dark:text-slate-400 font-medium">Topic: {topic}</p>
+                    <h2 className="font-bold text-lg text-white">Quiz Completed</h2>
+                    <p className="text-xs text-slate-400 mt-0.5">Topic: {topic}</p>
                   </div>
-                  <div className="text-right flex items-center gap-4">
-                    <div>
-                      <p className="font-extrabold text-3xl text-blue-600 dark:text-blue-400">
-                        {calculateScore()} <span className="text-gray-400 dark:text-slate-500 text-xl">/ {mcqs.length}</span>
-                      </p>
-                      <p className="text-xs text-gray-500 dark:text-slate-400 font-bold uppercase tracking-wider">Final Score</p>
-                    </div>
+                  <div className="text-right">
+                    <p className="font-extrabold text-2xl text-purple-300">
+                      {calculateScore()} <span className="text-slate-500 text-base">/ {mcqs.length}</span>
+                    </p>
+                    <p className="text-[10px] text-purple-400 font-bold uppercase tracking-wider">Final Score</p>
                   </div>
                 </motion.div>
               )}
@@ -262,52 +266,51 @@ export default function MCQGenerator() {
               {mcqs.map((q, qIdx) => (
                 <motion.div 
                   key={qIdx}
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: qIdx * 0.05 }}
-                  className="bg-white dark:bg-darkSurface border border-gray-200 dark:border-darkBorder p-6 sm:p-8 rounded-2xl shadow-sm"
+                  transition={{ delay: qIdx * 0.04 }}
+                  className="glass-card p-6 rounded-2xl"
                 >
                   <div className="flex justify-between items-start gap-4 mb-4">
-                    <p className="font-bold text-lg text-gray-900 dark:text-slate-100 leading-relaxed flex-1">
-                      <span className="text-blue-600 dark:text-blue-400 mr-2">{qIdx + 1}.</span>
+                    <p className="font-bold text-sm text-white leading-relaxed flex-1">
+                      <span className="text-purple-400 mr-2">{qIdx + 1}.</span>
                       {q.question}
                     </p>
                     
-                    {/* Action buttons per question */}
                     <button 
-                      className="text-gray-400 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors p-1.5 hover:bg-blue-50 dark:hover:bg-slate-800 rounded-lg shrink-0 cursor-pointer" 
+                      className="text-slate-500 hover:text-purple-300 p-1.5 rounded-lg hover:bg-white/[0.04] transition-colors cursor-pointer" 
                       title="Save Question"
                       onClick={() => toast.success("Question saved to collection")}
                     >
-                      <Save size={18} />
+                      <Save size={15} />
                     </button>
                   </div>
                   
                   {q.referencePage && q.referencePage !== "N/A" && (
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-gray-100 dark:bg-slate-800 text-xs text-gray-600 dark:text-slate-300 font-bold mb-5 ml-6">
-                      <FileText size={12} /> Ref: Page {q.referencePage}
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.08] text-[10px] text-slate-300 font-bold mb-4 ml-5">
+                      <FileText size={11} /> Ref: Page {q.referencePage}
                     </div>
                   )}
 
-                  <div className="space-y-3 pl-0 sm:pl-6">
+                  <div className="space-y-2.5 pl-0 sm:pl-5">
                     {q.options.map((opt, oIdx) => {
                       const isSelected = selectedAnswers[qIdx] === oIdx;
                       const isCorrect = q.correctAnswerIndex === oIdx;
                       
-                      let bgClass = "bg-white dark:bg-darkBg border-gray-200 dark:border-darkBorder text-gray-700 dark:text-slate-200 hover:border-gray-300 dark:hover:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800/60";
+                      let bgClass = "glass-card-hover border-white/[0.08] text-slate-300";
                       let icon = null;
                       
                       if (isSelected && !showResults) {
-                        bgClass = "bg-blue-50 dark:bg-blue-950/60 border-blue-500 text-blue-800 dark:text-blue-300 ring-1 ring-blue-500";
+                        bgClass = "bg-purple-600/20 border-purple-500 text-white shadow-[0_0_15px_rgba(139,92,246,0.2)]";
                       } else if (showResults) {
                         if (isCorrect) {
-                          bgClass = "bg-green-50 dark:bg-green-950/60 border-green-500 text-green-800 dark:text-green-300 ring-1 ring-green-500";
-                          icon = <CheckCircle size={18} className="text-green-600 dark:text-green-400" />;
+                          bgClass = "bg-emerald-500/20 border-emerald-500 text-emerald-200";
+                          icon = <CheckCircle size={16} className="text-emerald-400" />;
                         } else if (isSelected && !isCorrect) {
-                          bgClass = "bg-red-50 dark:bg-red-950/60 border-red-500 text-red-800 dark:text-red-300 ring-1 ring-red-500";
-                          icon = <XCircle size={18} className="text-red-600 dark:text-red-400" />;
+                          bgClass = "bg-rose-500/20 border-rose-500 text-rose-200";
+                          icon = <XCircle size={16} className="text-rose-400" />;
                         } else {
-                          bgClass = "opacity-50 border-gray-200 dark:border-darkBorder bg-gray-50 dark:bg-darkBg text-gray-500 dark:text-slate-500";
+                          bgClass = "opacity-40 glass-card border-white/[0.04] text-slate-500";
                         }
                       }
 
@@ -316,9 +319,9 @@ export default function MCQGenerator() {
                           key={oIdx}
                           onClick={() => handleSelectOption(qIdx, oIdx)}
                           disabled={showResults}
-                          className={`w-full text-left p-4 rounded-xl border transition-all flex justify-between items-center font-medium cursor-pointer ${bgClass}`}
+                          className={`w-full text-left p-3.5 rounded-xl border transition-all flex justify-between items-center text-xs font-medium cursor-pointer ${bgClass}`}
                         >
-                          <span className="text-sm md:text-base">{opt}</span>
+                          <span>{opt}</span>
                           {icon}
                         </button>
                       );
@@ -327,10 +330,10 @@ export default function MCQGenerator() {
                   
                   {/* Explain Answer Button */}
                   {showResults && (
-                    <div className="mt-6 pl-0 sm:pl-6">
+                    <div className="mt-4 pl-0 sm:pl-5">
                       <button 
                         onClick={() => toggleExplanation(qIdx)}
-                        className="text-sm font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 flex items-center gap-1 transition-colors mb-3 cursor-pointer"
+                        className="text-xs font-bold text-purple-400 hover:text-purple-300 flex items-center gap-1 transition-colors mb-2 cursor-pointer"
                       >
                         {expandedExplanation === qIdx ? "Hide Explanation" : "Explain Answer"}
                       </button>
@@ -343,8 +346,8 @@ export default function MCQGenerator() {
                             exit={{ opacity: 0, height: 0 }}
                             className="overflow-hidden"
                           >
-                            <div className="p-4 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-900/60 text-blue-900 dark:text-blue-200 text-sm leading-relaxed">
-                              <span className="font-extrabold mr-1">Explanation:</span> 
+                            <div className="p-3.5 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-200 text-xs leading-relaxed">
+                              <span className="font-bold mr-1 text-purple-300">Explanation:</span> 
                               {q.explanation}
                             </div>
                           </motion.div>
@@ -361,36 +364,40 @@ export default function MCQGenerator() {
 
       {/* Sticky Bottom Action Bar */}
       {mcqs.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 md:left-[240px] bg-white dark:bg-darkSurface border-t border-gray-200 dark:border-darkBorder p-4 shadow-[0_-10px_40px_rgba(0,0,0,0.05)] z-40 flex justify-center transition-colors">
+        <div className="fixed bottom-0 left-0 right-0 md:left-[260px] bg-[#09090f]/90 backdrop-blur-xl border-t border-white/[0.08] p-3.5 z-40 flex justify-center">
           <div className="flex flex-wrap items-center justify-center gap-3 w-full max-w-4xl mx-auto">
             
             <button 
-              onClick={() => toast.success("All questions saved to collection")}
-              className="px-5 py-2.5 bg-gray-100 dark:bg-darkBg hover:bg-gray-200 dark:hover:bg-slate-800 text-gray-700 dark:text-slate-200 rounded-xl font-bold flex items-center gap-2 transition-colors border border-gray-200 dark:border-darkBorder cursor-pointer"
+              onClick={() => toast.success("Saved to question bank")}
+              className="btn-secondary py-2 px-4 text-xs font-semibold"
             >
-              <Save size={18} /> Save All
+              <Save size={14} /> 
+              <span>Save All</span>
             </button>
             
             <button 
-              onClick={() => toast.success("PDF export preparing...")}
-              className="px-5 py-2.5 bg-gray-100 dark:bg-darkBg hover:bg-gray-200 dark:hover:bg-slate-800 text-gray-700 dark:text-slate-200 rounded-xl font-bold flex items-center gap-2 transition-colors border border-gray-200 dark:border-darkBorder cursor-pointer"
+              onClick={() => toast.success("Exporting questions...")}
+              className="btn-secondary py-2 px-4 text-xs font-semibold"
             >
-              <Download size={18} /> Export PDF
+              <Download size={14} /> 
+              <span>Export PDF</span>
             </button>
             
             {!showResults ? (
               <button 
                 onClick={() => setShowResults(true)}
-                className="px-8 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold flex items-center gap-2 transition-colors shadow-sm ml-auto sm:ml-4 cursor-pointer"
+                className="btn-primary py-2 px-6 text-xs font-semibold ml-auto"
               >
-                <CheckCircle size={18} /> Submit Quiz
+                <CheckCircle size={14} /> 
+                <span>Submit Quiz</span>
               </button>
             ) : (
               <button 
                 onClick={() => { setMcqs([]); setTopic(''); setShowResults(false); setSelectedAnswers({}); }}
-                className="px-8 py-2.5 bg-gray-900 dark:bg-slate-800 hover:bg-black dark:hover:bg-slate-700 text-white rounded-xl font-bold flex items-center gap-2 transition-colors shadow-sm ml-auto sm:ml-4 cursor-pointer"
+                className="btn-primary py-2 px-6 text-xs font-semibold ml-auto"
               >
-                <PlayCircle size={18} /> Create New Quiz
+                <PlayCircle size={14} /> 
+                <span>New Quiz</span>
               </button>
             )}
           </div>
